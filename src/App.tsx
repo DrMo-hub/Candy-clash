@@ -663,6 +663,7 @@ export default function App() {
             }
 
             const isFinalVictory = nextStatus === 'run_victory';
+            const isRunEnded = isFinalVictory || nextStatus === 'run_defeat';
             const isMp = prev.mode !== 'solo';
             if (isFinalVictory && isMp) {
               nextMissions = advanceMissions(nextMissions, 'mp_wins', 1);
@@ -696,7 +697,7 @@ export default function App() {
               stats: {
                 ...prof.stats,
                 roundsCompleted: prof.stats.roundsCompleted + (roundCompleted ? 1 : 0),
-                runsCompleted: prof.stats.runsCompleted + (isFinalVictory ? 1 : 0),
+                runsCompleted: prof.stats.runsCompleted + (isRunEnded ? 1 : 0),
                 runsWon: prof.stats.runsWon + (isFinalVictory ? 1 : 0),
                 flawlessRuns:
                   prof.stats.flawlessRuns + (isFinalVictory && nextRoundsLost === 0 ? 1 : 0),
