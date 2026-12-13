@@ -341,6 +341,7 @@ export default function App() {
         specialsCreated: 0,
         obstaclesDestroyed: 0,
         totalMatched: 0,
+        totalMatchedByColor: { red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0 },
         realityBreakerUsedThisRound: false,
         roomCode: mpRoom?.roomCode,
         opponentName: opponent?.callsign,
@@ -499,6 +500,36 @@ export default function App() {
 
         const syn = evaluateSynergyModifiers(prev.powerUps);
         const totalCandiesThisMove = Object.values(payload.clearedByColor).reduce((a, b) => a + b, 0);
+        const previousColorTotals = prev.totalMatchedByColor || {
+          red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0,
+        };
+        const nextColorTotals = { ...previousColorTotals };
+        const rankNames = [
+          'Recruit', 'Private', 'Private First Class', 'Corporal', 'Sergeant',
+          'Staff Sergeant', 'Sergeant First Class', 'Master Sergeant', 'First Sergeant',
+          'Sergeant Major', 'Second Lieutenant', 'First Lieutenant', 'Captain', 'Major',
+          'Lieutenant Colonel', 'Colonel', 'Brigadier General', 'Major General',
+          'Lieutenant General', 'General',
+        ];
+        const colorNames: Record<CandyColor, string> = {
+          red: 'Ruby', blue: 'Sapphire', green: 'Emerald', yellow: 'Amber',
+          purple: 'Amethyst', orange: 'Tangerine', star: 'Star',
+        };
+        const promotions: string[] = [];
+        (Object.keys(payload.clearedByColor) as CandyColor[]).forEach((color) => {
+          const before = previousColorTotals[color] || 0;
+          const after = before + payload.clearedByColor[color];
+          nextColorTotals[color] = after;
+          const oldRank = Math.min(rankNames.length - 1, Math.floor(before / 1000));
+          const newRank = Math.min(rankNames.length - 1, Math.floor(after / 1000));
+          for (let rank = oldRank + 1; rank <= newRank; rank++) {
+            promotions.push(`${colorNames[color]} Candy rank upgraded to ${rankNames[rank]}!`);
+          }
+        });
+        if (promotions.length > 0) {
+          setBoardAlert(promotions.join('  •  '));
+          setTimeout(() => setBoardAlert(null), 4200);
+        }
         const nextScore = prev.score + payload.scoreDelta;
         const nextRoundScore = prev.roundScore + payload.scoreDelta;
         let nextMovesLeft = Math.max(0, prev.movesLeft + payload.moveDelta);
@@ -599,6 +630,7 @@ export default function App() {
               specialsCreated: prev.specialsCreated + payload.specialsCreated,
               obstaclesDestroyed: prev.obstaclesDestroyed + payload.obstaclesBroken,
               totalMatched: prev.totalMatched + totalCandiesThisMove,
+              totalMatchedByColor: nextColorTotals,
               realityBreakerUsedThisRound:
                 prev.realityBreakerUsedThisRound || Boolean(payload.realityBreakerUsed),
               status: triggeredLevelUp ? 'level_up' : 'playing',
@@ -638,6 +670,7 @@ export default function App() {
           specialsCreated: prev.specialsCreated + payload.specialsCreated,
           obstaclesDestroyed: prev.obstaclesDestroyed + payload.obstaclesBroken,
           totalMatched: prev.totalMatched + totalCandiesThisMove,
+          totalMatchedByColor: nextColorTotals,
           realityBreakerUsedThisRound:
             prev.realityBreakerUsedThisRound || Boolean(payload.realityBreakerUsed),
           status: nextStatus,
