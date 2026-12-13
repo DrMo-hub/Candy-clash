@@ -1,5 +1,5 @@
 import React from 'react';
-import { CandyColor, CandyPiece as CandyPieceType, CandySkinId } from '../types/game';
+import { CANDY_MILITARY_RANKS, CandyColor, CandyPiece as CandyPieceType, CandySkinId } from '../types/game';
 
 interface CandyPieceProps {
   piece: CandyPieceType;
@@ -71,6 +71,8 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
     const pal = COLOR_PALETTES[piece.color];
     const gradId = `cg_${piece.id}`;
     const isColorBomb = piece.special === 'color_bomb';
+    const rankIndex = CANDY_MILITARY_RANKS.indexOf(militaryRank as (typeof CANDY_MILITARY_RANKS)[number]);
+    const rankPips = Math.min(4, Math.max(1, rankIndex + 1));
 
     const expr = selected ? 'happy' : piece.expression;
     const animClass = popping
@@ -249,7 +251,7 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
 
               {/* Tiny tactical helmet, chin strap and field vest make each candy a little squad member. */}
               <g className="candy-uniform" pointerEvents="none">
-                <path d="M17 24 Q18 11 32 10 Q46 11 47 24 L44 27 L20 27 Z" fill="url(#${gradId}_uniform)" stroke="#c5b98b" strokeWidth="1.5" />
+                <path d="M17 24 Q18 11 32 10 Q46 11 47 24 L44 27 L20 27 Z" fill={`url(#${gradId}_uniform)`} stroke="#c5b98b" strokeWidth="1.5" />
                 <path d="M19 21 Q32 16 45 21 L46 25 Q32 29 18 25 Z" fill="#26352b" stroke="#a3ad83" strokeWidth="1" />
                 <path d="M24 15 Q32 11 40 15" fill="none" stroke="#d8dfbd" strokeWidth="1.4" opacity=".75" />
                 <rect x="29" y="18" width="6" height="4" rx="1" fill="url(#${gradId}_metal)" />
@@ -263,7 +265,7 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
               </g>
               {/* Rank chevrons on the helmet side */}
               <g transform="translate(39 26)" opacity=".95">
-                {Array.from({ length: Math.min(3, Math.max(1, Math.floor((militaryRank.length + 1) / 6))) }).map((_, index) => (
+                {Array.from({ length: rankPips }).map((_, index) => (
                   <path key={index} d={`M${index * 3} ${index * 2} l2 2 l2 -2`} fill="none" stroke="#f5d88a" strokeWidth="1.2" />
                 ))}
               </g>
