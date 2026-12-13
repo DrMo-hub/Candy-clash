@@ -8,6 +8,7 @@ interface CandyPieceProps {
   hinted?: boolean;
   popping?: boolean;
   fallingDistance?: number;
+  militaryRank?: string;
 }
 
 const COLOR_PALETTES: Record<
@@ -66,7 +67,7 @@ const COLOR_PALETTES: Record<
 };
 
 export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
-  ({ piece, skin, selected, hinted, popping, fallingDistance = 0 }) => {
+  ({ piece, skin, selected, hinted, popping, fallingDistance = 0, militaryRank = 'Recruit' }) => {
     const pal = COLOR_PALETTES[piece.color];
     const gradId = `cg_${piece.id}`;
     const isColorBomb = piece.special === 'color_bomb';
@@ -113,6 +114,16 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
               <stop offset="0%" stopColor="#312E81" />
               <stop offset="50%" stopColor="#0F172A" />
               <stop offset="100%" stopColor="#581C87" />
+            </linearGradient>
+            <linearGradient id={`${gradId}_uniform`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#8a9b68" />
+              <stop offset="48%" stopColor="#46583d" />
+              <stop offset="100%" stopColor="#202c24" />
+            </linearGradient>
+            <linearGradient id={`${gradId}_metal`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fff7c2" />
+              <stop offset="48%" stopColor="#c5a45a" />
+              <stop offset="100%" stopColor="#72521f" />
             </linearGradient>
           </defs>
 
@@ -235,6 +246,27 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
                   <circle cx="32" cy="32" r="7" fill="#FFFBEB" stroke="#D97706" strokeWidth="2" />
                 </g>
               )}
+
+              {/* Tiny tactical helmet, chin strap and field vest make each candy a little squad member. */}
+              <g className="candy-uniform" pointerEvents="none">
+                <path d="M17 24 Q18 11 32 10 Q46 11 47 24 L44 27 L20 27 Z" fill="url(#${gradId}_uniform)" stroke="#c5b98b" strokeWidth="1.5" />
+                <path d="M19 21 Q32 16 45 21 L46 25 Q32 29 18 25 Z" fill="#26352b" stroke="#a3ad83" strokeWidth="1" />
+                <path d="M24 15 Q32 11 40 15" fill="none" stroke="#d8dfbd" strokeWidth="1.4" opacity=".75" />
+                <rect x="29" y="18" width="6" height="4" rx="1" fill="url(#${gradId}_metal)" />
+                <path d="M19 44 L25 42 L32 46 L39 42 L45 44 L47 55 Q32 60 17 55 Z" fill="url(#${gradId}_uniform)" stroke="#1d2a22" strokeWidth="1.5" />
+                <path d="M25 43 L32 48 L39 43" fill="none" stroke="#c6cfad" strokeWidth="1.5" />
+                <path d="M21 48 L27 50 L25 55 L19 54 Z M43 48 L37 50 L39 55 L45 54 Z" fill="#344532" stroke="#a3ad83" strokeWidth=".8" />
+                <rect x="29" y="48" width="6" height="6" rx="1" fill="url(#${gradId}_metal)" stroke="#493a1d" strokeWidth=".7" />
+                <path d="M31 49 L33 49 L33 53 L31 53 Z" fill="#fef3c7" />
+                <path d="M13 29 Q10 37 17 43 M51 29 Q54 37 47 43" fill="none" stroke="#e2d8b0" strokeWidth="1.1" opacity=".8" />
+                <path d="M13 29 Q32 34 51 29" fill="none" stroke="#f8fafc" strokeWidth=".7" opacity=".35" />
+              </g>
+              {/* Rank chevrons on the helmet side */}
+              <g transform="translate(39 26)" opacity=".95">
+                {Array.from({ length: Math.min(3, Math.max(1, Math.floor((militaryRank.length + 1) / 6))) }).map((_, index) => (
+                  <path key={index} d={`M${index * 3} ${index * 2} l2 2 l2 -2`} fill="none" stroke="#f5d88a" strokeWidth="1.2" />
+                ))}
+              </g>
 
               {/* Living Personality: Eyes & Expressions */}
               {piece.obstacle === 'none' && piece.special !== 'wrapped' && (
