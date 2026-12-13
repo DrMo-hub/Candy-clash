@@ -582,6 +582,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 {run.roundConfig.isElite && <Swords className="w-4 h-4 text-purple-400 shrink-0" />}
                 <span className="truncate">{run.roundConfig.title}</span>
               </h2>
+              {run.currentRound <= 5 && (
+                <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/10 px-2 py-0.5 text-[9px] font-black tracking-[0.12em] text-amber-200">
+                  <Sparkles className="h-3 w-3" />
+                  WELCOME STREAK · CASCADE ASSIST
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
