@@ -24,8 +24,8 @@ import {
   Coord,
   ensurePlayableBoard,
   findAllValidSwaps,
+  findMatchGroups,
   GRID_SIZE,
-  isValidSwap,
   resolveCascadeWave,
   triggerRealityBreaker,
 } from '../utils/matchEngine';
@@ -104,6 +104,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [shakeBoard, setShakeBoard] = useState(false);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [movesUsedThisRound, setMovesUsedThisRound] = useState(0);
+  const [swapAnim, setSwapAnim] = useState<{
+    r1: number;
+    c1: number;
+    r2: number;
+    c2: number;
+    phase: 'prep' | 'swapping' | 'shaking' | 'returning';
+  } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
@@ -204,40 +211,79 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const executeSwap = useCallback(
     async (r1: number, c1: number, r2: number, c2: number) => {
       if (isAnimating || run.status !== 'playing' || run.movesLeft <= 0) return;
+      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
 
-      // Only adjacent, movable pieces can be swapped. A match is not required
-      // to show the swap animation; non-matching swaps will visibly revert.
-      if (
-        Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1 ||
-        !canSwapPieces(displayGrid[r1]?.[c1] ?? null, displayGrid[r2]?.[c2] ?? null)
-      ) {
+      const originalPiece1 = displayGrid[r1]?.[c1] ?? null;
+      const originalPiece2 = displayGrid[r2]?.[c2] ?? null;
+      if (!canSwapPieces(originalPiece1, originalPiece2)) {
         soundEngine.playInvalidSwap();
         setSelected(null);
         return;
       }
 
-      const createsMatch = isValidSwap(displayGrid, r1, c1, r2, c2);
-      soundEngine.playSwap();
+      const sleep = (ms: number) =>
+        new Promise<void>((res) => {
+          animTimerRef.current = window.setTimeout(res, ms);
+        });
+
+      const nextFrame = () =>
+        new Promise<void>((res) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => res()));
+        });
+
+      // Lock input & start smooth initial swap animation WITHOUT checking for matches first
+      pointerStartRef.current = null;
       setIsAnimating(true);
       setSelected(null);
       setHintCoords([]);
+      soundEngine.playSwap();
 
-      const originalGrid = cloneGrid(displayGrid);
-      let workingGrid = cloneGrid(displayGrid);
+      const originalGridSnapshot = cloneGrid(displayGrid);
+      setSwapAnim({ r1, c1, r2, c2, phase: 'prep' });
+      await nextFrame();
+      setSwapAnim({ r1, c1, r2, c2, phase: 'swapping' });
+      await sleep(reducedMotion ? 90 : 175);
+
+      // Build swapped board state and check the entire board for matches AFTER swap completes
+      let workingGrid = cloneGrid(originalGridSnapshot);
       const temp = workingGrid[r1][c1];
       workingGrid[r1][c1] = workingGrid[r2][c2];
       workingGrid[r2][c2] = temp;
-
-      // Mark swapped pieces as happy
-      if (workingGrid[r1][c1]) workingGrid[r1][c1]!.expression = 'happy';
-      if (workingGrid[r2][c2]) workingGrid[r2][c2]!.expression = 'happy';
-      setDisplayGrid(workingGrid);
 
       const p1 = workingGrid[r1][c1];
       const p2 = workingGrid[r2][c2];
       const isSpecialSwap =
         (p1 && p2 && (p1.special === 'color_bomb' || p2.special === 'color_bomb')) ||
         (p1 && p2 && p1.special !== 'none' && p2.special !== 'none');
+
+      const matchedGroups = findMatchGroups(workingGrid);
+
+      if (!isSpecialSwap && matchedGroups.length === 0) {
+        // NO MATCH: playful synchronized shake/wobble -> smooth return -> NO move consumed
+        soundEngine.playInvalidSwap();
+        if (workingGrid[r1][c1]) workingGrid[r1][c1]!.expression = 'shocked';
+        if (workingGrid[r2][c2]) workingGrid[r2][c2]!.expression = 'shocked';
+        setDisplayGrid(workingGrid);
+        setSwapAnim({ r1, c1, r2, c2, phase: 'shaking' });
+        await sleep(reducedMotion ? 110 : 280);
+
+        setSwapAnim({ r1, c1, r2, c2, phase: 'returning' });
+        await sleep(reducedMotion ? 90 : 175);
+
+        setDisplayGrid(originalGridSnapshot);
+        setSwapAnim(null);
+        setIsAnimating(false);
+        return;
+      }
+
+      // MATCH FOUND: commit swapped positions, consume 1 move, and execute cascades
+      setSwapAnim(null);
+      if (workingGrid[r1][c1]) workingGrid[r1][c1]!.expression = 'happy';
+      if (workingGrid[r2][c2]) workingGrid[r2][c2]!.expression = 'happy';
+      setDisplayGrid(workingGrid);
+
+      const nextMovesUsed = movesUsedThisRound + 1;
+      setMovesUsedThisRound(nextMovesUsed);
 
       let totalScore = 0;
       let totalXp = 0;
@@ -257,29 +303,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         star: 0,
       };
 
-      const sleep = (ms: number) =>
-        new Promise<void>((res) => {
-          animTimerRef.current = window.setTimeout(res, ms);
-        });
-
-      await sleep(130);
-
-      // Candy Crush-style feedback: show every legal adjacent swap, then
-      // shake and return the pieces when the swap does not create a match.
-      if (!createsMatch) {
-        setDisplayGrid(originalGrid);
-        soundEngine.playInvalidSwap();
-        if (!reducedMotion) {
-          setShakeBoard(true);
-          await sleep(260);
-          setShakeBoard(false);
-        }
-        setIsAnimating(false);
-        return;
-      }
-
-      const nextMovesUsed = movesUsedThisRound + 1;
-      setMovesUsedThisRound(nextMovesUsed);
+      await sleep(85);
 
       let depth = 1;
       while (true) {
@@ -684,9 +708,34 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 const isPopping = poppingKeys.has(`${r},${c}`);
                 const darkChecker = (r + c) % 2 === 1;
 
+                const isSwapFirst = swapAnim?.r1 === r && swapAnim?.c1 === c;
+                const isSwapSecond = swapAnim?.r2 === r && swapAnim?.c2 === c;
+                const isSwapParticipant = isSwapFirst || isSwapSecond;
+
+                let swapTransform = 'translate3d(0, 0, 0)';
+                let enableTransition = false;
+
+                if (swapAnim && isSwapParticipant) {
+                  const dx = swapAnim.c2 - swapAnim.c1;
+                  const dy = swapAnim.r2 - swapAnim.r1;
+                  if (swapAnim.phase === 'swapping') {
+                    enableTransition = true;
+                    const mult = isSwapFirst ? 1 : -1;
+                    swapTransform = `translate3d(calc(${dx * mult} * (100% + 4px)), calc(${dy * mult} * (100% + 4px)), 0)`;
+                  } else if (swapAnim.phase === 'returning') {
+                    enableTransition = true;
+                    const mult = isSwapSecond ? -1 : 1;
+                    swapTransform = `translate3d(calc(${dx * mult} * (100% + 4px)), calc(${dy * mult} * (100% + 4px)), 0)`;
+                  }
+                }
+
+                const isShakingReject = Boolean(
+                  swapAnim && swapAnim.phase === 'shaking' && isSwapParticipant
+                );
+
                 return (
                   <button
-                    key={`${r}_${c}_${piece?.id ?? 'empty'}`}
+                    key={`${r}_${c}`}
                     type="button"
                     onPointerDown={(e) => handleCellPointerDown(r, c, e)}
                     onPointerMove={handleCellPointerMove}
@@ -694,16 +743,29 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     aria-label={piece ? `${piece.color} candy at row ${r + 1} col ${c + 1}` : 'Empty tile'}
                     className={`relative w-full h-full rounded-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       darkChecker ? 'bg-[#0f172e]' : 'bg-[#141f3b]'
-                    } ${isSelected ? 'ring-2 ring-white bg-amber-500/20' : ''}`}
+                    } ${isSelected ? 'ring-2 ring-white bg-amber-500/20' : ''} ${
+                      isSwapParticipant ? 'z-30' : ''
+                    }`}
                   >
                     {piece && (
-                      <CandyPiece
-                        piece={piece}
-                        skin={skin}
-                        selected={isSelected}
-                        hinted={isHinted}
-                        popping={isPopping}
-                      />
+                      <div
+                        className={`w-full h-full pointer-events-none ${
+                          enableTransition
+                            ? 'transition-transform duration-[170ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                            : ''
+                        }`}
+                        style={{ transform: swapTransform }}
+                      >
+                        <div className={`w-full h-full ${isShakingReject ? 'animate-swap-reject' : ''}`}>
+                          <CandyPiece
+                            piece={piece}
+                            skin={skin}
+                            selected={isSelected}
+                            hinted={isHinted}
+                            popping={isPopping}
+                          />
+                        </div>
+                      </div>
                     )}
                   </button>
                 );
