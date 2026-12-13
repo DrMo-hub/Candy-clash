@@ -255,3 +255,26 @@
   }
   .combo-meter-fill { transition: none; }
 }
+
+/* Tactical HUD: circular combo radar and candy field uniforms */
+.combo-radar-active {
+  filter: drop-shadow(0 0 9px rgba(249, 115, 22, .45));
+}
+.combo-radar-ring {
+  filter: drop-shadow(0 0 5px rgba(249, 115, 22, .9));
+  animation: radarPulse 700ms ease-in-out infinite alternate;
+}
+@keyframes radarPulse {
+  from { opacity: .78; stroke-width: 6; }
+  to { opacity: 1; stroke-width: 9; }
+}
+.candy-uniform {
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.65));
+}
+.candy-uniform path,
+.candy-uniform rect {
+  vector-effect: non-scaling-stroke;
+}
+@media (prefers-reduced-motion: reduce) {
+  .combo-radar-ring { animation: none !important; }
+}
