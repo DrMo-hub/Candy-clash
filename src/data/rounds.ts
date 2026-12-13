@@ -62,9 +62,9 @@ export function generateRoundConfig(
   const isBoss = roundNumber % 10 === 0;
   const isElite = !isBoss && roundNumber % 5 === 0;
 
+  const boss = isBoss ? BOSS_ENCOUNTERS[Math.floor(random() * BOSS_ENCOUNTERS.length)] : null;
   let modifier: RoundModifier = 'normal';
-  if (isBoss) {
-    const boss = BOSS_ENCOUNTERS[Math.floor(random() * BOSS_ENCOUNTERS.length)];
+  if (boss) {
     modifier = boss.modifier;
   } else if (isElite) {
     modifier = 'elite';
@@ -86,8 +86,7 @@ export function generateRoundConfig(
   const secondaryOptions = BASIC_COLORS.filter((color) => color !== primaryColor);
   const secondaryColor = secondaryOptions[Math.floor(random() * secondaryOptions.length)];
 
-  if (isBoss) {
-    const boss = BOSS_ENCOUNTERS[Math.floor(random() * BOSS_ENCOUNTERS.length)];
+  if (isBoss && boss) {
     const bossHp = scaleVal((6 + Math.floor(roundNumber / 8) * 2) * diffScale);
     objectives.push({
       id: `obj_boss_${roundNumber}`,
