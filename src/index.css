@@ -69,10 +69,10 @@
 }
 
 @keyframes cascadePulse {
-  0% { transform: translate(-50%, -8px) scale(0.82); filter: brightness(1); }
-  35% { transform: translate(-50%, 0) scale(1.12); filter: brightness(1.35); }
-  65% { transform: translate(-50%, 0) scale(0.98); filter: brightness(1.12); }
-  100% { transform: translate(-50%, 0) scale(1); filter: brightness(1); }
+  0% { transform: translateY(-8px) scale(0.82); filter: brightness(1); }
+  35% { transform: translateY(0) scale(1.12); filter: brightness(1.35); }
+  65% { transform: translateY(0) scale(0.98); filter: brightness(1.12); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
 }
 
 @keyframes legendaryAura {
