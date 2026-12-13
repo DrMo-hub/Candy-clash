@@ -99,6 +99,37 @@ export type GameMode = 'solo' | 'competitive_1v1' | 'coop' | 'ranked' | 'private
 
 export type DifficultyTier = 'Recruit' | 'Veteran' | 'Commander' | 'Marshal';
 
+export const CANDY_MILITARY_RANKS = [
+  'Recruit',
+  'Private',
+  'Private First Class',
+  'Corporal',
+  'Sergeant',
+  'Staff Sergeant',
+  'Sergeant First Class',
+  'Master Sergeant',
+  'First Sergeant',
+  'Sergeant Major',
+  'Second Lieutenant',
+  'First Lieutenant',
+  'Captain',
+  'Major',
+  'Lieutenant Colonel',
+  'Colonel',
+  'Brigadier General',
+  'Major General',
+  'Lieutenant General',
+  'General',
+] as const;
+
+export function getCandyMilitaryRank(totalDestroyed: number): string {
+  const rankIndex = Math.min(
+    CANDY_MILITARY_RANKS.length - 1,
+    Math.floor(Math.max(0, totalDestroyed) / 1000)
+  );
+  return CANDY_MILITARY_RANKS[rankIndex];
+}
+
 export interface RunState {
   runId: string;
   mode: GameMode;
@@ -121,6 +152,7 @@ export interface RunState {
   specialsCreated: number;
   obstaclesDestroyed: number;
   totalMatched: number;
+  totalMatchedByColor?: Record<CandyColor, number>;
   realityBreakerUsedThisRound: boolean;
   roomCode?: string;
   opponentName?: string;
