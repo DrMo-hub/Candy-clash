@@ -343,6 +343,25 @@ export function createInitialBoard(
     }
   }
 
+  // Early-game welcome boost: seed one visible special candy in each of
+  // the first five rounds so new players can discover special-tile reactions.
+  if (roundConfig.roundNumber <= 5) {
+    const starterCells: Coord[] = [];
+    for (let r = 1; r < GRID_SIZE - 1; r++) {
+      for (let c = 1; c < GRID_SIZE - 1; c++) {
+        if (grid[r][c]?.obstacle === 'none' && grid[r][c]?.special === 'none') {
+          starterCells.push({ r, c });
+        }
+      }
+    }
+    if (starterCells.length > 0) {
+      const pick = starterCells[Math.floor(Math.random() * starterCells.length)];
+      const starterSpecial: SpecialType =
+        roundConfig.roundNumber === 3 ? 'wrapped' : 'striped_h';
+      grid[pick.r][pick.c]!.special = starterSpecial;
+    }
+  }
+
   // Round-start Power-ups & Synergies
   const syn = evaluateSynergyModifiers(ownedPowerUps);
   const godMult = syn.godMultiplier;
@@ -851,6 +870,27 @@ export function resolveCascadeWave(
     for (let r = 0; r < GRID_SIZE; r++) {
       if (grid[r][c] === null) {
         let color = randomCandyColor(ownedPowerUps, roundConfig);
+
+        // Gentle onboarding assist: during rounds 1-5, occasionally complete a
+        // visible pair as candies refill. This increases satisfying cascades
+        // without forcing a match on every refill or changing later-round odds.
+        if (roundConfig.roundNumber <= 5 && Math.random() < 0.42) {
+          const leftA = c >= 1 ? grid[r][c - 1] : null;
+          const leftB = c >= 2 ? grid[r][c - 2] : null;
+          const belowA = r + 1 < GRID_SIZE ? grid[r + 1][c] : null;
+          const belowB = r + 2 < GRID_SIZE ? grid[r + 2][c] : null;
+          const horizontalPair =
+            leftA && leftB &&
+            leftA.obstacle === 'none' && leftB.obstacle === 'none' &&
+            leftA.color === leftB.color ? leftA.color : null;
+          const verticalPair =
+            belowA && belowB &&
+            belowA.obstacle === 'none' && belowB.obstacle === 'none' &&
+            belowA.color === belowB.color ? belowA.color : null;
+          const assistedColor = horizontalPair || verticalPair;
+          if (assistedColor) color = assistedColor;
+        }
+
         // Candy Magnet / Eternal Cascade / Hyper-Polarized synergy attraction bias
         const magnetChance = Math.min(0.75, 0.14 * magnetStacks + syn.magnetBiasBonus);
         if ((magnetStacks > 0 || syn.magnetBiasBonus > 0) && Math.random() < magnetChance) {
