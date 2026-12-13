@@ -19,6 +19,7 @@ import {
   RunState,
 } from '../types/game';
 import {
+  canSwapPieces,
   cloneGrid,
   Coord,
   ensurePlayableBoard,
@@ -204,20 +205,24 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     async (r1: number, c1: number, r2: number, c2: number) => {
       if (isAnimating || run.status !== 'playing' || run.movesLeft <= 0) return;
 
-      if (!isValidSwap(displayGrid, r1, c1, r2, c2)) {
+      // Only adjacent, movable pieces can be swapped. A match is not required
+      // to show the swap animation; non-matching swaps will visibly revert.
+      if (
+        Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1 ||
+        !canSwapPieces(displayGrid[r1]?.[c1] ?? null, displayGrid[r2]?.[c2] ?? null)
+      ) {
         soundEngine.playInvalidSwap();
         setSelected(null);
         return;
       }
 
+      const createsMatch = isValidSwap(displayGrid, r1, c1, r2, c2);
       soundEngine.playSwap();
       setIsAnimating(true);
       setSelected(null);
       setHintCoords([]);
 
-      const nextMovesUsed = movesUsedThisRound + 1;
-      setMovesUsedThisRound(nextMovesUsed);
-
+      const originalGrid = cloneGrid(displayGrid);
       let workingGrid = cloneGrid(displayGrid);
       const temp = workingGrid[r1][c1];
       workingGrid[r1][c1] = workingGrid[r2][c2];
@@ -258,6 +263,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         });
 
       await sleep(130);
+
+      // Candy Crush-style feedback: show every legal adjacent swap, then
+      // shake and return the pieces when the swap does not create a match.
+      if (!createsMatch) {
+        setDisplayGrid(originalGrid);
+        soundEngine.playInvalidSwap();
+        if (!reducedMotion) {
+          setShakeBoard(true);
+          await sleep(260);
+          setShakeBoard(false);
+        }
+        setIsAnimating(false);
+        return;
+      }
+
+      const nextMovesUsed = movesUsedThisRound + 1;
+      setMovesUsedThisRound(nextMovesUsed);
 
       let depth = 1;
       while (true) {
