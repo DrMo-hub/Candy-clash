@@ -102,6 +102,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [fallingOffsets, setFallingOffsets] = useState<Record<string, number>>({});
   const [hintCoords, setHintCoords] = useState<Coord[]>([]);
   const [comboBanner, setComboBanner] = useState<string | null>(null);
+  const [comboDepthDisplay, setComboDepthDisplay] = useState(0);
+  const [specialComboCinematic, setSpecialComboCinematic] = useState(false);
   const [legendaryOverlay, setLegendaryOverlay] = useState<string | null>(null);
   const [shakeBoard, setShakeBoard] = useState(false);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
@@ -245,7 +247,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       setSwapAnim({ r1, c1, r2, c2, phase: 'prep' });
       await nextFrame();
       setSwapAnim({ r1, c1, r2, c2, phase: 'swapping' });
-      await sleep(reducedMotion ? 90 : 175);
+      await sleep(reducedMotion ? 110 : 240);
 
       // Build swapped board state and check the entire board for matches AFTER swap completes
       let workingGrid = cloneGrid(originalGridSnapshot);
@@ -258,6 +260,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       const isSpecialSwap =
         (p1 && p2 && (p1.special === 'color_bomb' || p2.special === 'color_bomb')) ||
         (p1 && p2 && p1.special !== 'none' && p2.special !== 'none');
+      const isEnhancedTilePair = Boolean(
+        p1 && p2 && p1.special !== 'none' && p2.special !== 'none'
+      );
+      if (isEnhancedTilePair && !reducedMotion) {
+        setSpecialComboCinematic(true);
+        window.setTimeout(() => setSpecialComboCinematic(false), 1900);
+      }
 
       const matchedGroups = findMatchGroups(workingGrid);
 
@@ -306,7 +315,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         star: 0,
       };
 
-      await sleep(85);
+      await sleep(reducedMotion ? 70 : isEnhancedTilePair ? 420 : 180);
 
       let depth = 1;
       while (true) {
@@ -373,9 +382,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           setTimeout(() => setLegendaryOverlay(null), 1500);
         }
 
-        if (delta.calloutText || depth >= 2) {
-          setComboBanner(delta.calloutText || `${depth}x CASCADE COMBO!`);
-        }
+        setComboDepthDisplay(depth);
+        const comboCommentaries = [
+          'NICE MATCH!',
+          'THE HEAT IS RISING!',
+          'ON FIRE! KEEP IT GOING!',
+          'UNSTOPPABLE CASCADE!',
+          'ABSOLUTE MELTDOWN!',
+          'LEGENDARY CHAIN REACTION!',
+          'THE BOARD IS BLAZING!',
+          'YOU ARE A COMBO MACHINE!',
+        ];
+        setComboBanner(delta.calloutText || comboCommentaries[Math.min(depth - 1, comboCommentaries.length - 1)]);
+
 
         totalScore += delta.scoreEarned;
         totalXp += delta.xpEarned;
@@ -389,7 +408,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           totalColors[col] += delta.clearedByColor[col];
         });
 
-        await sleep(190);
+        await sleep(reducedMotion ? 120 : isEnhancedTilePair ? 650 : 360);
         setPoppingKeys(new Set());
 
         // Track each surviving candy by ID so pieces visibly fall from their
@@ -410,7 +429,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         workingGrid = delta.nextGrid;
         setDisplayGrid(workingGrid);
         window.setTimeout(() => setFallingOffsets({}), reducedMotion ? 0 : 340);
-        await sleep(165);
+        await sleep(reducedMotion ? 90 : isEnhancedTilePair ? 620 : 420);
 
         depth++;
         if (depth > 18) break;
@@ -423,7 +442,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       workingGrid = checked.grid;
       setDisplayGrid(workingGrid);
 
-      setTimeout(() => setComboBanner(null), 950);
+      setTimeout(() => {
+        setComboBanner(null);
+        setComboDepthDisplay(0);
+      }, 1500);
       setIsAnimating(false);
 
       onMoveResolved({
@@ -704,13 +726,33 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       <div className="w-full lg:col-span-5 flex flex-col items-center">
         <div
           className={`relative w-full max-w-[460px] aspect-square rounded-3xl p-2 sm:p-3 bg-gradient-to-b from-[#17213f] to-[#0b1123] border-2 border-amber-500/35 shadow-[0_20px_50px_rgba(0,0,0,0.65)] select-none touch-none ${
-            shakeBoard ? 'animate-screen-shake' : ''
+            shakeBoard ? 'animate-screen-shake' : '',
+            specialComboCinematic ? 'animate-special-combo-zoom' : ''
           }`}
         >
-          {/* Combo Callout Banner */}
+          {/* Combo Callout + escalating flame meter */}
           {comboBanner && (
             <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg whitespace-nowrap animate-cascade-pulse">
               {comboBanner}
+            </div>
+          )}
+          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[72%] max-w-[300px]">
+            <div className="flex items-center justify-between mb-1 text-[9px] sm:text-[10px] font-black tracking-[0.18em] text-orange-100 drop-shadow">
+              <span>COMBO HEAT</span>
+              <span>{comboDepthDisplay > 0 ? `x${comboDepthDisplay}` : 'READY'}</span>
+            </div>
+            <div className={`combo-meter-track ${comboDepthDisplay > 0 ? 'is-burning' : ''}`}>
+              <div className="combo-meter-fill" style={{ width: `${Math.min(100, comboDepthDisplay * 14)}%` }} />
+              {comboDepthDisplay > 0 && <span className="combo-meter-flame">🔥</span>}
+            </div>
+          </div>
+          {specialComboCinematic && (
+            <div className="pointer-events-none absolute inset-0 z-35 rounded-3xl flex items-center justify-center bg-orange-950/25">
+              <div className="rounded-2xl border border-amber-300/80 bg-slate-950/90 px-5 py-3 text-center shadow-[0_0_45px_rgba(249,115,22,0.65)] animate-cinematic-callout">
+                <div className="text-[10px] font-black tracking-[0.25em] text-orange-300">SPECIAL COMBO</div>
+                <div className="text-xl sm:text-2xl font-black text-white">POWER PAIR!</div>
+                <div className="text-xs font-bold text-amber-200">Watch this chain reaction…</div>
+              </div>
             </div>
           )}
 
