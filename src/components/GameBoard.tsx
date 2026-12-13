@@ -530,7 +530,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div>
               <div className="text-[11px] font-mono-tabular text-amber-400 font-semibold">
-                ROUND {run.currentRound} / {run.totalRounds} · {run.difficulty}
+                {run.mode === 'solo' ? `ROUND ${run.currentRound} · ENDLESS · ${run.difficulty}` : `ROUND ${run.currentRound} / ${run.totalRounds} · ${run.difficulty}`}
               </div>
               <h2 className="text-base sm:text-lg font-extrabold text-white leading-tight flex items-center gap-1.5">
                 {run.roundConfig.isBoss && <Flame className="w-4 h-4 text-rose-400 shrink-0" />}
