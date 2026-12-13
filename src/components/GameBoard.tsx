@@ -406,7 +406,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             nextFallingOffsets[piece.id] = rowIndex - previousRow;
           }
         }));
-        setFallingOffsets(nextFallingOffsets);
+        setFallingOffsets(reducedMotion ? {} : nextFallingOffsets);
         workingGrid = delta.nextGrid;
         setDisplayGrid(workingGrid);
         window.setTimeout(() => setFallingOffsets({}), reducedMotion ? 0 : 340);
