@@ -428,7 +428,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         setFallingOffsets(reducedMotion ? {} : nextFallingOffsets);
         workingGrid = delta.nextGrid;
         setDisplayGrid(workingGrid);
-        window.setTimeout(() => setFallingOffsets({}), reducedMotion ? 0 : 340);
+        window.setTimeout(() => setFallingOffsets({}), reducedMotion ? 0 : 620);
         await sleep(reducedMotion ? 90 : isEnhancedTilePair ? 620 : 420);
 
         depth++;
@@ -747,7 +747,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             </div>
           </div>
           {specialComboCinematic && (
-            <div className="pointer-events-none absolute inset-0 z-35 rounded-3xl flex items-center justify-center bg-orange-950/25">
+            <div className="pointer-events-none absolute inset-0 z-[35] rounded-3xl flex items-center justify-center bg-orange-950/25">
               <div className="rounded-2xl border border-amber-300/80 bg-slate-950/90 px-5 py-3 text-center shadow-[0_0_45px_rgba(249,115,22,0.65)] animate-cinematic-callout">
                 <div className="text-[10px] font-black tracking-[0.25em] text-orange-300">SPECIAL COMBO</div>
                 <div className="text-xl sm:text-2xl font-black text-white">POWER PAIR!</div>
