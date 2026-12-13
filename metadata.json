@@ -1,0 +1,6 @@
+{
+  "name": "Candy Clash",
+  "description": "A roguelike match-3 puzzle game with 55+ synergistic power-ups, real-time multiplayer modes, and a military-style medal and avatar collection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
