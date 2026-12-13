@@ -103,7 +103,8 @@ export interface RunState {
   runId: string;
   mode: GameMode;
   difficulty: DifficultyTier;
-  totalRounds: 20 | 30 | 40;
+  totalRounds: number;
+  runSeed: number;
   currentRound: number;
   roundConfig: RoundConfig;
   grid: Grid;
