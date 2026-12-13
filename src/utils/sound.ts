@@ -84,6 +84,13 @@ class SoundEngine {
       this.playTone(baseFreq * 1.25, 0.22, 'triangle', 0.16, 0.04);
       this.playTone(baseFreq * 1.5, 0.28, 'sine', 0.14, 0.08);
     }
+    // Cascades get an ascending arpeggio so each tumble has a distinct reward cue.
+    if (cascadeDepth >= 2) {
+      const cascadeNotes = [1.5, 1.8, 2.15].map((ratio) => Math.min(1760, baseFreq * ratio));
+      cascadeNotes.forEach((freq, index) => {
+        this.playTone(freq, 0.16 + Math.min(0.06, cascadeDepth * 0.01), 'triangle', 0.075, 0.035 * index);
+      });
+    }
   }
 
   public playSpecialBlast() {
