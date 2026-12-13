@@ -99,6 +99,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const [selected, setSelected] = useState<Coord | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [poppingKeys, setPoppingKeys] = useState<Set<string>>(new Set());
+  const [fallingOffsets, setFallingOffsets] = useState<Record<string, number>>({});
   const [hintCoords, setHintCoords] = useState<Coord[]>([]);
   const [comboBanner, setComboBanner] = useState<string | null>(null);
   const [legendaryOverlay, setLegendaryOverlay] = useState<string | null>(null);
@@ -169,7 +170,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   }, []);
 
   const spawnParticlesAt = useCallback(
-    (coords: Coord[], gridSnap: Grid) => {
+    (coords: Coord[], gridSnap: Grid, cascadeDepth = 1) => {
       if (reducedMotion) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -181,9 +182,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         const col = piece ? COLOR_HEX[piece.color] : '#FBBF24';
         const cx = (c + 0.5) * cellW;
         const cy = (r + 0.5) * cellH;
-        for (let i = 0; i < 6; i++) {
+        const particleCount = Math.min(16, 5 + cascadeDepth * 2);
+        for (let i = 0; i < particleCount; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = 1.4 + Math.random() * 3.8;
+          const speed = (1.4 + Math.random() * 3.8) * (1 + Math.min(0.65, (cascadeDepth - 1) * 0.12));
           particlesRef.current.push({
             x: cx,
             y: cy,
@@ -349,12 +351,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         } else {
           soundEngine.playMatch(depth, delta.clearedCoords.length);
         }
+        if (!reducedMotion && depth >= 3) {
+          setShakeBoard(true);
+          setTimeout(() => setShakeBoard(false), 320);
+        }
 
         if (delta.obstaclesBrokenCount > 0 || delta.bossHitsCount > 0) {
           soundEngine.playObstacleHit();
         }
 
-        spawnParticlesAt(delta.clearedCoords, workingGrid);
+        spawnParticlesAt(delta.clearedCoords, workingGrid, depth);
 
         if (delta.clearedCoords.length > 0) {
           const mid = delta.clearedCoords[Math.floor(delta.clearedCoords.length / 2)];
@@ -385,8 +391,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
         await sleep(190);
         setPoppingKeys(new Set());
+
+        // Track each surviving candy by ID so pieces visibly fall from their
+        // previous row instead of teleporting to the gravity result.
+        const previousRows = new Map<string, number>();
+        workingGrid.forEach((row, rowIndex) => row.forEach((piece) => {
+          if (piece) previousRows.set(piece.id, rowIndex);
+        }));
+        const nextFallingOffsets: Record<string, number> = {};
+        delta.nextGrid.forEach((row, rowIndex) => row.forEach((piece) => {
+          if (!piece || piece.isNew) return;
+          const previousRow = previousRows.get(piece.id);
+          if (previousRow !== undefined && rowIndex > previousRow) {
+            nextFallingOffsets[piece.id] = rowIndex - previousRow;
+          }
+        }));
+        setFallingOffsets(nextFallingOffsets);
         workingGrid = delta.nextGrid;
         setDisplayGrid(workingGrid);
+        window.setTimeout(() => setFallingOffsets({}), reducedMotion ? 0 : 340);
         await sleep(165);
 
         depth++;
@@ -708,6 +731,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 const isSelected = selected?.r === r && selected?.c === c;
                 const isHinted = hintCoords.some((h) => h.r === r && h.c === c);
                 const isPopping = poppingKeys.has(`${r},${c}`);
+                const fallingDistance = piece ? fallingOffsets[piece.id] || 0 : 0;
                 const darkChecker = (r + c) % 2 === 1;
 
                 const isSwapFirst = swapAnim?.r1 === r && swapAnim?.c1 === c;
@@ -765,6 +789,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             selected={isSelected}
                             hinted={isHinted}
                             popping={isPopping}
+                            fallingDistance={fallingDistance}
                           />
                         </div>
                       </div>
