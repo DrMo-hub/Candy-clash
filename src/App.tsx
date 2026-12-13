@@ -150,7 +150,6 @@ export default function App() {
   const [audio, setAudio] = useState<AudioSettings>(loadAudioSettings);
 
   // Play Hub launch options
-  const [selectedLength, setSelectedLength] = useState<20 | 30 | 40>(20);
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyTier>('Veteran');
 
   // Level-up modal state
@@ -310,12 +309,13 @@ export default function App() {
     (
       mode: GameMode,
       difficulty: DifficultyTier,
-      totalRounds: 20 | 30 | 40,
+      totalRounds: number,
       mpRoom?: ActiveRoomInfo
     ) => {
       soundEngine.startMusic();
       const initialOwned: OwnedPowerUp[] = [];
-      const roundConfig = generateRoundConfig(1, totalRounds, difficulty, initialOwned);
+      const runSeed = Math.floor(Math.random() * 2_000_000_000);
+      const roundConfig = generateRoundConfig(1, totalRounds, difficulty, initialOwned, runSeed);
       const grid = createInitialBoard(roundConfig, initialOwned);
       const opponent = mpRoom?.players.find((p) => p.playerId !== profile.playerId);
 
@@ -324,6 +324,7 @@ export default function App() {
         mode,
         difficulty,
         totalRounds,
+        runSeed,
         currentRound: 1,
         roundConfig,
         grid,
@@ -566,7 +567,7 @@ export default function App() {
 
         if (roundCompleted) {
           soundEngine.playRoundWin();
-          if (prev.currentRound >= prev.totalRounds) {
+          if (prev.mode !== 'solo' && prev.currentRound >= prev.totalRounds) {
             nextStatus = 'run_victory';
           } else {
             nextStatus = 'round_won';
@@ -610,7 +611,7 @@ export default function App() {
             }
             return revivedRun;
           } else {
-            nextStatus = 'round_lost';
+            nextStatus = prev.mode === 'solo' ? 'run_defeat' : 'round_lost';
             nextRoundsLost += 1;
           }
         } else if (triggeredLevelUp) {
@@ -750,7 +751,7 @@ export default function App() {
       // Check if objective became complete right before level-up
       const roundDone = prev.roundConfig.objectives.every((o) => o.current >= o.target);
       const nextStatus: RunState['status'] = roundDone
-        ? prev.currentRound >= prev.totalRounds
+        ? prev.mode !== 'solo' && prev.currentRound >= prev.totalRounds
           ? 'run_victory'
           : 'round_won'
         : 'playing';
@@ -784,7 +785,8 @@ export default function App() {
         nextRoundNum,
         prev.totalRounds,
         prev.difficulty,
-        prev.powerUps
+        prev.powerUps,
+        prev.runSeed
       );
       const nextGrid = createInitialBoard(nextConfig, prev.powerUps);
 
@@ -829,7 +831,8 @@ export default function App() {
         prev.currentRound,
         prev.totalRounds,
         prev.difficulty,
-        prev.powerUps
+        prev.powerUps,
+        prev.runSeed
       );
       const freshGrid = createInitialBoard(freshConfig, prev.powerUps);
       return {
@@ -1053,7 +1056,7 @@ export default function App() {
         )}
 
         {/* Round Lost Modal */}
-        {activeRun.status === 'round_lost' && (
+        {activeRun.status === 'round_lost' && activeRun.mode !== 'solo' && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-3xl bg-[#111930] border-2 border-rose-500/70 p-6 text-center space-y-4 shadow-2xl">
               <div className="text-xs font-mono-tabular font-bold text-rose-400">OUT OF MOVES</div>
@@ -1096,12 +1099,14 @@ export default function App() {
                 }`}
               />
               <h2 className="text-3xl font-extrabold text-white">
-                {activeRun.status === 'run_victory' ? 'Campaign Victory!' : 'Match Concluded'}
+                {activeRun.mode === 'solo' ? 'Run Over' : activeRun.status === 'run_victory' ? 'Campaign Victory!' : 'Match Concluded'}
               </h2>
               <p className="text-xs text-slate-300">
-                {activeRun.status === 'run_victory'
-                  ? `You conquered all ${activeRun.totalRounds} rounds (${activeRun.difficulty} difficulty) with ${activeRun.powerUps.length} power-ups!`
-                  : `${activeRun.opponentName || 'Your rival'} completed the final round first.`}
+                {activeRun.mode === 'solo'
+                  ? `Your run ended on Round ${activeRun.currentRound}. You cleared ${activeRun.currentRound - 1} rounds and collected ${activeRun.powerUps.length} power-ups.`
+                  : activeRun.status === 'run_victory'
+                    ? `You conquered all ${activeRun.totalRounds} rounds (${activeRun.difficulty} difficulty) with ${activeRun.powerUps.length} power-ups!`
+                    : `${activeRun.opponentName || 'Your rival'} completed the final round first.`}
               </p>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-[#0a1020] p-2.5">
@@ -1260,31 +1265,13 @@ export default function App() {
                     Forge Explosive Builds. Ascend the Ranks.
                   </h1>
                   <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-                    Battle across 20 to 40 escalating puzzle sectors, draft synergistic power-ups at every level-up,
-                    crack armored Boss Boards, and pin prestigious military honors onto your commander uniform.
+                    Survive an endless sequence of escalating puzzle sectors. Draft synergistic power-ups, face a boss every 10 rounds, and push your run as far as you can.
                   </p>
                 </div>
 
-                {/* Run Length & Difficulty Selector */}
+                {/* Difficulty Selector */}
                 <div className="space-y-3 pt-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-[#090e1c] border border-slate-800">
-                      {([20, 30, 40] as const).map((len) => (
-                        <button
-                          key={len}
-                          type="button"
-                          onClick={() => setSelectedLength(len)}
-                          className={`min-h-[40px] px-3.5 rounded-lg text-xs font-bold font-mono-tabular transition-colors ${
-                            selectedLength === len
-                              ? 'bg-amber-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
-                        >
-                          {len} Rounds
-                        </button>
-                      ))}
-                    </div>
-
                     <div className="flex items-center gap-1 p-1 rounded-xl bg-[#090e1c] border border-slate-800">
                       {(['Recruit', 'Veteran', 'Commander', 'Marshal'] as DifficultyTier[]).map((d) => (
                         <button
@@ -1306,11 +1293,11 @@ export default function App() {
                   <div className="flex flex-col sm:flex-row gap-3 pt-1">
                     <button
                       type="button"
-                      onClick={() => startRun('solo', selectedDifficulty, selectedLength)}
+                      onClick={() => startRun('solo', selectedDifficulty, Number.MAX_SAFE_INTEGER)}
                       className="flex-1 min-h-[52px] px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
                     >
                       <Play className="w-5 h-5 fill-current" />
-                      Start {selectedLength}-Round Campaign
+                      Start Endless Run
                     </button>
 
                     {savedRun && savedRun.mode === 'solo' && (
@@ -1323,7 +1310,7 @@ export default function App() {
                         className="min-h-[52px] px-5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-300 font-extrabold text-sm flex items-center justify-center gap-2"
                       >
                         <RotateCcw className="w-4 h-4" />
-                        Resume Rd {savedRun.currentRound}/{savedRun.totalRounds}
+                        Resume Endless Run · Round {savedRun.currentRound}
                       </button>
                     )}
                   </div>
