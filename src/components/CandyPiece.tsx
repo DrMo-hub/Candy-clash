@@ -7,6 +7,7 @@ interface CandyPieceProps {
   selected: boolean;
   hinted?: boolean;
   popping?: boolean;
+  fallingDistance?: number;
 }
 
 const COLOR_PALETTES: Record<
@@ -65,7 +66,7 @@ const COLOR_PALETTES: Record<
 };
 
 export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
-  ({ piece, skin, selected, hinted, popping }) => {
+  ({ piece, skin, selected, hinted, popping, fallingDistance = 0 }) => {
     const pal = COLOR_PALETTES[piece.color];
     const gradId = `cg_${piece.id}`;
     const isColorBomb = piece.special === 'color_bomb';
@@ -73,6 +74,8 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
     const expr = selected ? 'happy' : piece.expression;
     const animClass = popping
       ? 'animate-candy-pop'
+      : fallingDistance > 0
+      ? 'animate-candy-fall'
       : expr === 'happy' || expr === 'celebrate'
       ? 'animate-candy-excited'
       : expr === 'shocked'
@@ -97,6 +100,7 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
         className={`relative w-full h-full flex items-center justify-center select-none pointer-events-none transition-transform duration-150 ${animClass} ${
           selected ? 'scale-110 z-20' : ''
         } ${hinted ? 'ring-2 ring-amber-300 rounded-xl shadow-[0_0_16px_rgba(251,191,36,0.75)]' : ''}`}
+        style={fallingDistance > 0 ? ({ '--fall-offset': `-${fallingDistance * 100}%`, animationDuration: `${Math.min(330, 170 + fallingDistance * 22)}ms` } as React.CSSProperties) : undefined}
       >
         <svg viewBox="0 0 64 64" className="w-[88%] h-[88%] drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] overflow-visible">
           <defs>
