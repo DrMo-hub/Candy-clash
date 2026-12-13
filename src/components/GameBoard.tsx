@@ -709,7 +709,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         >
           {/* Combo Callout Banner */}
           {comboBanner && (
-            <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg whitespace-nowrap">
+            <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg whitespace-nowrap animate-cascade-pulse">
               {comboBanner}
             </div>
           )}
