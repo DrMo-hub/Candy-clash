@@ -32,6 +32,7 @@ import {
 import { soundEngine } from '../utils/sound';
 import { evaluateSynergyModifiers } from '../utils/synergyEngine';
 import { CandyPiece } from './CandyPiece';
+import { ObjectiveIcon } from './ObjectiveIcon';
 
 interface Particle {
   x: number;
@@ -622,11 +623,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               const done = obj.current >= obj.target;
               return (
                 <div key={obj.id} className="space-y-1">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className={done ? 'text-emerald-400 font-semibold' : 'text-slate-200'}>
-                      {obj.label}
+                  <div className="flex justify-between items-center gap-2 text-xs">
+                    <span className={`flex min-w-0 items-center gap-2 ${done ? 'text-emerald-400 font-semibold' : 'text-slate-200'}`}>
+                      <ObjectiveIcon objective={obj} skin={skin} />
+                      <span>{obj.label}</span>
                     </span>
-                    <span className="font-mono-tabular text-slate-300">
+                    <span className="shrink-0 font-mono-tabular text-slate-300">
                       {Math.min(obj.current, obj.target).toLocaleString()} / {obj.target.toLocaleString()}
                     </span>
                   </div>
