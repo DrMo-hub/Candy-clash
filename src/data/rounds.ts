@@ -38,22 +38,33 @@ const BOSS_ENCOUNTERS = [
   },
 ];
 
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
 export function generateRoundConfig(
   roundNumber: number,
-  totalRounds: 20 | 30 | 40,
+  totalRounds: number,
   difficulty: DifficultyTier,
-  ownedPowerUps: OwnedPowerUp[]
+  ownedPowerUps: OwnedPowerUp[],
+  runSeed = 1
 ): RoundConfig {
+  const random = seededRandom((runSeed + roundNumber * 2654435761) >>> 0);
   const diffScale =
     difficulty === 'Recruit' ? 0.85 : difficulty === 'Veteran' ? 1.0 : difficulty === 'Commander' ? 1.18 : 1.35;
 
-  const progressRatio = roundNumber / totalRounds;
-  const isBoss = roundNumber % 10 === 0 || roundNumber === totalRounds;
+  // Difficulty reaches its initial cap by round 40, then objectives continue scaling.
+  const progressRatio = Math.min(1, (roundNumber - 1) / 40);
+  const isBoss = roundNumber % 10 === 0;
   const isElite = !isBoss && roundNumber % 5 === 0;
 
   let modifier: RoundModifier = 'normal';
   if (isBoss) {
-    const boss = BOSS_ENCOUNTERS[Math.floor((roundNumber / 10 - 1) % BOSS_ENCOUNTERS.length)];
+    const boss = BOSS_ENCOUNTERS[Math.floor(random() * BOSS_ENCOUNTERS.length)];
     modifier = boss.modifier;
   } else if (isElite) {
     modifier = 'elite';
@@ -71,11 +82,12 @@ export function generateRoundConfig(
   const scaleVal = (base: number) => Math.max(3, Math.round(base * objectiveReduction));
 
   const objectives: RoundObjective[] = [];
-  const primaryColor = BASIC_COLORS[(roundNumber * 3 + 1) % BASIC_COLORS.length];
-  const secondaryColor = BASIC_COLORS[(roundNumber * 5 + 2) % BASIC_COLORS.length];
+  const primaryColor = BASIC_COLORS[Math.floor(random() * BASIC_COLORS.length)];
+  const secondaryOptions = BASIC_COLORS.filter((color) => color !== primaryColor);
+  const secondaryColor = secondaryOptions[Math.floor(random() * secondaryOptions.length)];
 
   if (isBoss) {
-    const boss = BOSS_ENCOUNTERS[Math.floor((roundNumber / 10 - 1) % BOSS_ENCOUNTERS.length)];
+    const boss = BOSS_ENCOUNTERS[Math.floor(random() * BOSS_ENCOUNTERS.length)];
     const bossHp = scaleVal((6 + Math.floor(roundNumber / 8) * 2) * diffScale);
     objectives.push({
       id: `obj_boss_${roundNumber}`,
@@ -111,7 +123,7 @@ export function generateRoundConfig(
   }
 
   // Normal / Elite / Challenge objectives
-  const pattern = roundNumber % 6;
+  const pattern = 1 + Math.floor(random() * 6);
 
   if (pattern === 1) {
     const count = scaleVal((18 + roundNumber * 1.4) * diffScale);
