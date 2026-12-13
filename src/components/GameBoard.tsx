@@ -14,6 +14,7 @@ import {
 import { getPowerUpById, getStackCount } from '../data/powerups';
 import {
   CandyColor,
+  getCandyMilitaryRank,
   CandySkinId,
   Grid,
   RunState,
@@ -742,15 +743,28 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {comboBanner}
             </div>
           )}
-          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[72%] max-w-[300px]">
-            <div className="flex items-center justify-between mb-1 text-[9px] sm:text-[10px] font-black tracking-[0.18em] text-orange-100 drop-shadow">
-              <span>COMBO HEAT</span>
-              <span>{comboDepthDisplay > 0 ? `x${comboDepthDisplay}` : 'READY'}</span>
+          <div className={`pointer-events-none absolute top-2 left-2 z-20 flex flex-col items-center gap-1 ${comboDepthDisplay > 0 ? 'combo-radar-active' : ''}`}>
+            <div className="relative h-[76px] w-[76px] sm:h-[88px] sm:w-[88px]">
+              <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90 drop-shadow-[0_0_8px_rgba(245,158,11,0.35)]">
+                <circle cx="50" cy="50" r="42" fill="#101827" stroke="#64748b" strokeWidth="7" />
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#334155" strokeWidth="3" strokeDasharray="4 4" />
+                <circle
+                  cx="50" cy="50" r="42" fill="none"
+                  stroke={comboDepthDisplay >= 5 ? '#ef4444' : comboDepthDisplay >= 3 ? '#f97316' : '#eab308'}
+                  strokeWidth="7" strokeLinecap="round"
+                  strokeDasharray={263.9}
+                  strokeDashoffset={263.9 * (1 - Math.min(1, comboDepthDisplay / 7))}
+                  className={comboDepthDisplay > 0 ? 'combo-radar-ring' : ''}
+                />
+                <path d="M50 9 L54 16 L50 23 L46 16 Z" fill="#f8fafc" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-[8px] font-black tracking-[0.16em] text-amber-200">COMBO</span>
+                <span className="font-mono text-xl sm:text-2xl font-black leading-none text-white">{comboDepthDisplay > 0 ? `x${comboDepthDisplay}` : '—'}</span>
+                <span className="text-[7px] font-bold tracking-[0.12em] text-slate-300">HEAT</span>
+              </div>
             </div>
-            <div className={`combo-meter-track ${comboDepthDisplay > 0 ? 'is-burning' : ''}`}>
-              <div className="combo-meter-fill" style={{ width: `${Math.min(100, comboDepthDisplay * 14)}%` }} />
-              {comboDepthDisplay > 0 && <span className="combo-meter-flame">🔥</span>}
-            </div>
+            <div className="rounded-md border border-emerald-500/50 bg-slate-950/90 px-2 py-0.5 text-[7px] font-black tracking-[0.16em] text-emerald-300 shadow-lg">TACTICAL OPS</div>
           </div>
           {specialComboCinematic && (
             <div className="pointer-events-none absolute inset-0 z-[35] rounded-3xl flex items-center justify-center bg-orange-950/25">
@@ -838,6 +852,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             hinted={isHinted}
                             popping={isPopping}
                             fallingDistance={fallingDistance}
+                            militaryRank={getCandyMilitaryRank(run.totalMatchedByColor?.[piece.color] || 0)}
                           />
                         </div>
                       </div>
