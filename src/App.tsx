@@ -44,6 +44,7 @@ import {
   CandyColor,
   CandySkinId,
   DifficultyTier,
+  FieldConsumableId,
   GameMode,
   Grid,
   LeaderboardEntry,
@@ -376,6 +377,7 @@ export default function App() {
         obstaclesDestroyed: 0,
         totalMatched: 0,
         totalMatchedByColor: { red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0 },
+        consumables: { chrono_charge: 1, recalibration: 1, orbital_strike: 1 },
         realityBreakerUsedThisRound: false,
         roomCode: mpRoom?.roomCode,
         opponentName: opponent?.callsign,
@@ -528,6 +530,7 @@ export default function App() {
       highestCombo: number;
       disruptorOutgoing: number;
       realityBreakerUsed?: boolean;
+      consumableUsed?: FieldConsumableId;
     }) => {
       setActiveRun((prev) => {
         if (!prev) return prev;
@@ -540,6 +543,12 @@ export default function App() {
           red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0,
         };
         const nextColorTotals = { ...previousColorTotals };
+        const nextConsumables = payload.consumableUsed
+          ? {
+              ...(prev.consumables || { chrono_charge: 0, recalibration: 0, orbital_strike: 0 }),
+              [payload.consumableUsed]: Math.max(0, (prev.consumables?.[payload.consumableUsed] ?? 0) - 1),
+            }
+          : prev.consumables;
         const rankNames = [
           'Recruit', 'Private', 'Private First Class', 'Corporal', 'Sergeant',
           'Staff Sergeant', 'Sergeant First Class', 'Master Sergeant', 'First Sergeant',
@@ -667,6 +676,7 @@ export default function App() {
               obstaclesDestroyed: prev.obstaclesDestroyed + payload.obstaclesBroken,
               totalMatched: prev.totalMatched + totalCandiesThisMove,
               totalMatchedByColor: nextColorTotals,
+              consumables: nextConsumables,
               realityBreakerUsedThisRound:
                 prev.realityBreakerUsedThisRound || Boolean(payload.realityBreakerUsed),
               status: triggeredLevelUp ? 'level_up' : 'playing',
