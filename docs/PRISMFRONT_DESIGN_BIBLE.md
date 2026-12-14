@@ -33,6 +33,7 @@ These are design patterns, not assets, code, names, narrative, or UI to reproduc
 - Added perspective, bevel, highlight, and shadow treatment to the existing board and crystal pieces.
 - Replaced the simple single-note music loop with an original procedural layered cinematic score.
 - Added a Quartermaster Supply Cache between sectors. Players can buy run upgrades with earned credits and refresh the offers once per intermission.
+- Added Stable, Unstable, and Experimental reactor overclocks with stackable score, cascade, credit, move-budget, and objective-difficulty modifiers.
 - Preserved the existing match engine, special pieces, cascade resolver, power-ups, synergies, bosses, profile progression, and multiplayer systems.
 
 ## Next development phases
