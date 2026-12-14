@@ -75,7 +75,7 @@ const AUDIO_STORAGE_KEY = 'candy_clash_audio_v1';
 function createDefaultProfile(): PlayerProfile {
   return {
     playerId: `cmd_${Math.random().toString(36).slice(2, 10)}`,
-    callsign: 'Commander Nova',
+    callsign: 'Commander Atlas',
     avatarId: 'commander_gold',
     uniformTitle: 'Vanguard Officer',
     pinnedMedalIds: ['first_blood'],
