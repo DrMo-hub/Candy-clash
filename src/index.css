@@ -358,3 +358,16 @@
 @media (max-width:520px) {
   .prism-board-3d { border-radius:.85rem; }
 }
+
+.prism-board-fallback {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(8,minmax(0,1fr));
+  gap:2px;
+  padding:4px;
+  pointer-events:none;
+}
+.prism-board-fallback > div { min-width:0; min-height:0; }
