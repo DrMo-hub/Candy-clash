@@ -72,6 +72,7 @@ export const CollectionScreen: React.FC<{
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredPowerUps.map((p) => {
+              const discovered = (profile.discoveredPowerUpIds || []).includes(p.id);
               const borderClass =
                 p.rarity === 'Legendary'
                   ? 'border-amber-400/70 bg-amber-950/20'
@@ -111,9 +112,9 @@ export const CollectionScreen: React.FC<{
                         : '3%'}
                     </span>
                   </div>
-                  <div className="text-base font-extrabold text-white">{p.name}</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{p.description}</p>
-                  <div className={`text-xs font-semibold pt-1 ${textColor}`}>{p.effectSummary}</div>
+                  <div className="text-base font-extrabold text-white">{discovered ? p.name : "Undiscovered Relic"}</div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{discovered ? p.description : "This entry is not yet catalogued. Acquire it during a run to reveal its field data."}</p>
+                  <div className={`text-xs font-semibold pt-1 ${textColor}`}>{discovered ? p.effectSummary : "CLASSIFIED · DISCOVERY REQUIRED"}</div>
                 </div>
               );
             })}
