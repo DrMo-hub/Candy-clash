@@ -934,6 +934,66 @@ export function resolveCascadeWave(
     }
   }
 
+  // Boss behaviours resolve once per player move, after gravity and refill.
+  if (cascadeDepth === 1 && roundConfig.isBoss) {
+    if (roundConfig.modifier === 'boss_citadel' && movesUsedThisRound % 3 === 0) {
+      let repairTarget: CandyPiece | null = null;
+      for (let r = 0; r < GRID_SIZE && !repairTarget; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = grid[r][c];
+          if (cell?.obstacle === 'boss_core' && cell.obstacleHp < 3) {
+            repairTarget = cell;
+            break;
+          }
+        }
+      }
+      if (repairTarget) {
+        repairTarget.obstacleHp += 1;
+        calloutText = calloutText || 'CITADEL REINFORCES · CORE ARMOR RESTORED';
+      }
+    } else if (roundConfig.modifier === 'boss_mirror') {
+      const candidates: Coord[] = [];
+      for (let r = 1; r < GRID_SIZE - 1; r++) {
+        for (let c = 1; c < GRID_SIZE - 1; c++) {
+          const cell = grid[r][c];
+          const mirror = grid[GRID_SIZE - 1 - r][GRID_SIZE - 1 - c];
+          if (cell && mirror && cell.obstacle === 'none' && mirror.obstacle === 'none' && (r !== GRID_SIZE - 1 - r || c !== GRID_SIZE - 1 - c)) {
+            candidates.push({ r, c });
+          }
+        }
+      }
+      if (candidates.length > 0) {
+        const source = candidates[Math.floor(Math.random() * candidates.length)];
+        const target = { r: GRID_SIZE - 1 - source.r, c: GRID_SIZE - 1 - source.c };
+        const sourcePiece = grid[source.r][source.c];
+        const targetPiece = grid[target.r][target.c];
+        if (sourcePiece && targetPiece) {
+          targetPiece.color = sourcePiece.color;
+          calloutText = calloutText || 'MIRROR ECHO · CRYSTAL PATTERN COPIED';
+        }
+      }
+    } else if (roundConfig.modifier === 'boss_tempest' && movesUsedThisRound % 3 === 0) {
+      let fortified = false;
+      const edgeCells: Coord[] = [];
+      for (let c = 1; c < GRID_SIZE - 1; c++) {
+        edgeCells.push({ r: 0, c }, { r: GRID_SIZE - 1, c });
+      }
+      for (let r = 1; r < GRID_SIZE - 1; r++) {
+        edgeCells.push({ r, c: 0 }, { r, c: GRID_SIZE - 1 });
+      }
+      for (const coord of edgeCells) {
+        const cell = grid[coord.r][coord.c];
+        if (cell && cell.obstacle === 'none') {
+          cell.obstacle = 'stone';
+          cell.obstacleHp = 1;
+          fortified = true;
+          break;
+        }
+      }
+      if (fortified) calloutText = calloutText || 'TEMPEST FORTIFICATION · NEW STONE BARRIER';
+    }
+  }
+
   // Rainbow Chain + Chromatic Magnetism synergy: harmonizes adjacent tiles to spark cascade
   if (syn.rainbowHarmonizeChance > 0 && Math.random() < syn.rainbowHarmonizeChance) {
     for (let h = 0; h < syn.rainbowHarmonizeCount; h++) {
