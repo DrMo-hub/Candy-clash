@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { GameBoard } from './components/GameBoard';
 import { NovaGuide } from './components/NovaGuide';
+import { PrismfrontScene } from './components/PrismfrontScene';
 import { LevelUpModal } from './components/LevelUpModal';
 import {
   AchievementsScreen,
@@ -1287,13 +1288,15 @@ export default function App() {
   // ================= MAIN COMMAND HUB & META SCREENS =================
   return (
     <div
-      className="min-h-screen bg-[#090e1c] text-slate-100 pb-24 lg:pb-10"
+      className="relative isolate min-h-screen bg-[#090e1c] text-slate-100 pb-24 lg:pb-10"
       style={{
         backgroundImage: `radial-gradient(circle at 50% 0%, rgba(25, 38, 78, 0.7), rgba(9, 14, 28, 0.97)), url('/src/assets/images/arena_command_backdrop_1797200523518.jpg')`,
         backgroundSize: 'cover',
         backgroundAttachment: 'fixed',
       }}
     >
+      <PrismfrontScene reducedMotion={audio.reducedMotion} />
+
       {/* Medal Toast */}
       {medalToast && (
         <div className="fixed top-4 right-4 z-50 rounded-2xl bg-[#111930]/95 border-2 border-amber-400 p-3.5 shadow-2xl flex items-center gap-3 max-w-xs">
@@ -1360,7 +1363,7 @@ export default function App() {
       <NovaGuide />
 
       {/* Main Content Container */}
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
+      <main className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
         {nav === 'play' && (
           <div className="space-y-6">
             {/* Hero Officer + Campaign Launch Split */}
@@ -1675,7 +1678,7 @@ export default function App() {
       />
 
       {/* Footer note */}
-      <footer className="hidden lg:flex max-w-7xl mx-auto px-6 py-8 items-center justify-between text-xs text-slate-500">
+      <footer className="relative z-10 hidden lg:flex max-w-7xl mx-auto px-6 py-8 items-center justify-between text-xs text-slate-500">
         <span>PRISMFRONT · A CRYSTAL-FORGED ROGUELITE</span>
         <span className="flex items-center gap-1.5">
           <Shield className="w-3.5 h-3.5" />
