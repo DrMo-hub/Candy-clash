@@ -868,7 +868,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
           {/* 8x8 Board Grid */}
           <div className="relative w-full h-full grid grid-cols-8 grid-rows-8 gap-0.5 sm:gap-1 rounded-2xl prismfront-board-grid bg-[#080d1b] p-1 border border-white/10">
-            <PrismBoard3D grid={displayGrid} selected={selected} hinted={hintCoords} poppingKeys={poppingKeys} swapAnim={swapAnim} reducedMotion={reducedMotion} totalMatchedByColor={run.totalMatchedByColor} />
+            <PrismBoard3D grid={displayGrid} skin={skin} selected={selected} hinted={hintCoords} poppingKeys={poppingKeys} swapAnim={swapAnim} reducedMotion={reducedMotion} totalMatchedByColor={run.totalMatchedByColor} />
             {displayGrid.map((row, r) =>
               row.map((piece, c) => {
                 const isSelected = selected?.r === r && selected?.c === c;
