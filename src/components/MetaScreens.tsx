@@ -23,9 +23,9 @@ export const CollectionScreen: React.FC<{
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-extrabold text-white">Armory &amp; Confection Codex</h2>
+          <h2 className="text-2xl font-extrabold text-white">Prism Arsenal &amp; Relic Codex</h2>
           <p className="text-xs text-slate-400">
-            {POWER_UPS.length} tactical power-ups · {EXTENDED_SYNERGIES.length} known synergies · Cosmetic candy skins
+            {POWER_UPS.length} tactical power-ups · {EXTENDED_SYNERGIES.length} known synergies · Cosmetic crystal shells
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export const CollectionScreen: React.FC<{
             [
               ['powerups', `Power-Ups (${POWER_UPS.length})`],
               ['synergies', `Synergies (${EXTENDED_SYNERGIES.length})`],
-              ['skins', 'Candy Skins'],
+              ['skins', 'Crystal Shells'],
             ] as const
           ).map(([id, label]) => (
             <button
