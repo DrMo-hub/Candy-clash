@@ -72,7 +72,7 @@ These are design patterns, not assets, code, names, narrative, or UI to reproduc
 
 ## Audio direction
 
-Use an original score with broad cinematic qualities: evolving low strings, restrained brass-like synth layers, deep percussion, suspended harmonies, and rising arpeggios. Do not use or imitate a specific copyrighted soundtrack or composer recording. All in-game audio should be original or properly licensed.
+Use properly licensed music with broad cinematic and orchestral qualities. The current exploration and boss themes are CC0 loops from 3D Valley; future original compositions may add evolving low strings, restrained brass, deep percussion, suspended harmonies, and rising arpeggios. Do not copy a specific copyrighted soundtrack or recording. Track sources and licence notes are maintained in `docs/ASSET_CREDITS.md`.
 
 ## Public reference links
 
