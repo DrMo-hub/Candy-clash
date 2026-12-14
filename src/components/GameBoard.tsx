@@ -579,6 +579,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               <div className="text-[11px] font-mono-tabular text-amber-400 font-semibold">
                 {run.mode === 'solo' ? `ROUND ${run.currentRound} · ENDLESS · ${run.difficulty}` : `ROUND ${run.currentRound} / ${run.totalRounds} · ${run.difficulty}`}
               </div>
+              {run.doctrine && (
+                <div className="mt-1 inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-black tracking-[0.12em] text-cyan-200">
+                  COMMAND DOCTRINE · {run.doctrine.replace(/_/g, ' ').toUpperCase()}
+                </div>
+              )}
               <h2 className="text-base sm:text-lg font-extrabold text-white leading-tight flex items-center gap-1.5">
                 {run.roundConfig.isBoss && <Flame className="w-4 h-4 text-rose-400 shrink-0" />}
                 {run.roundConfig.isElite && <Swords className="w-4 h-4 text-purple-400 shrink-0" />}
