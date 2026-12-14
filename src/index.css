@@ -335,3 +335,7 @@
 .prismfront-cell:hover { filter:brightness(1.18); }
 .prismfront-crystal svg { overflow:visible; filter:drop-shadow(0 7px 4px rgba(0,0,0,.52)) drop-shadow(0 0 7px rgba(103,232,249,.12)); transform:translateZ(9px); }
 .prismfront-crystal { transform-style:preserve-3d; }
+
+
+.prismfront-scene { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; pointer-events:none; opacity:.62; }
+@media(max-width:640px){.prismfront-scene{opacity:.42}}
