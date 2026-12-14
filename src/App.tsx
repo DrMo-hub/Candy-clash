@@ -347,6 +347,10 @@ export default function App() {
       soundEngine.startMusic();
       const doctrine = getDoctrineById(selectedDoctrine);
       const initialOwned: OwnedPowerUp[] = createDoctrineLoadout(selectedDoctrine);
+      setProfile((prev) => ({
+        ...prev,
+        discoveredPowerUpIds: Array.from(new Set([...(prev.discoveredPowerUpIds || []), ...initialOwned.map((item) => item.defId)])),
+      }));
       const runSeed = Math.floor(Math.random() * 2_000_000_000);
       const generatedConfig = generateRoundConfig(1, totalRounds, difficulty, initialOwned, runSeed);
       const roundConfig = { ...generatedConfig, movesAllowed: generatedConfig.movesAllowed + doctrine.startingMoves };
@@ -809,6 +813,10 @@ export default function App() {
 
   const handleSelectLevelUpPowerUp = (powerUp: PowerUpDef) => {
     soundEngine.playClick();
+    setProfile((prev) => ({
+      ...prev,
+      discoveredPowerUpIds: Array.from(new Set([...(prev.discoveredPowerUpIds || []), powerUp.id])),
+    }));
     if (powerUp.rarity === 'Legendary') {
       soundEngine.playLegendaryActivation();
     }
@@ -877,7 +885,11 @@ export default function App() {
     if (profile.coins < price || !activeRun || activeRun.status !== 'round_won') return;
     soundEngine.playClick();
     if (powerUp.rarity === 'Legendary') soundEngine.playLegendaryActivation();
-    setProfile((prev) => ({ ...prev, coins: Math.max(0, prev.coins - price) }));
+    setProfile((prev) => ({
+      ...prev,
+      coins: Math.max(0, prev.coins - price),
+      discoveredPowerUpIds: Array.from(new Set([...(prev.discoveredPowerUpIds || []), powerUp.id])),
+    }));
     setActiveRun((prev) => {
       if (!prev) return prev;
       const existing = prev.powerUps.find((item) => item.defId === powerUp.id);
