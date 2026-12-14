@@ -24,17 +24,17 @@ const BOSS_ENCOUNTERS = [
   {
     name: 'Frost Citadel Warden',
     modifier: 'boss_citadel' as RoundModifier,
-    desc: 'Armored Boss Cores block key lanes. Crack adjacent candies or blast specials to shatter the Citadel.',
+    desc: 'Armored Boss Cores block key lanes. Every third move, the Citadel repairs one damaged core unless you keep pressure on its armor.'
   },
   {
     name: 'Prism Mirror Sovereign',
     modifier: 'boss_mirror' as RoundModifier,
-    desc: 'High-shielded Prism Cores plus Star objectives. Multi-color cascades pierce its crystalline shell.',
+    desc: 'High-shielded Prism Cores mirror crystal colours across the board after each turn. Use the echo patterns to create cascades and pierce its shell.'
   },
   {
     name: 'Sugar Tempest Overlord',
     modifier: 'boss_tempest' as RoundModifier,
-    desc: 'Surrounded by stone fortifications. Chain specials and massive combos to break its core.',
+    desc: 'Surrounded by stone fortifications. Every third move, the Tempest raises another stone barricade along the arena edge.'
   },
 ];
 
