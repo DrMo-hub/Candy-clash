@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Flame,
+  Clock,
+  Crosshair,
   Lightbulb,
   Pause,
   Shield,
@@ -16,6 +18,7 @@ import { getOverclockModifiers, OVERCLOCKS } from '../data/overclocks';
 import {
   CandyColor,
   CandySkinId,
+  FieldConsumableId,
   Grid,
   RunState,
 } from '../types/game';
@@ -74,6 +77,7 @@ interface GameBoardProps {
     highestCombo: number;
     disruptorOutgoing: number;
     realityBreakerUsed?: boolean;
+    consumableUsed?: FieldConsumableId;
   }) => void;
 }
 
@@ -564,6 +568,79 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     });
   };
 
+  const consumableCounts = run.consumables || { chrono_charge: 0, recalibration: 0, orbital_strike: 0 };
+  const canUseSupplies = !isAnimating && run.status === 'playing';
+
+  const useChronoCharge = () => {
+    if (!canUseSupplies || consumableCounts.chrono_charge <= 0) return;
+    soundEngine.playLevelUp();
+    onMoveResolved({
+      nextGrid: displayGrid, scoreDelta: 0, xpDelta: 0, moveDelta: 3,
+      clearedByColor: { red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0 },
+      specialsCreated: 0, obstaclesBroken: 0, bossHits: 0, highestCombo: 0,
+      disruptorOutgoing: 0, consumableUsed: 'chrono_charge',
+    });
+    setLegendaryOverlay('CHRONO CHARGE · +3 MOVES');
+    window.setTimeout(() => setLegendaryOverlay(null), 1500);
+  };
+
+  const useRecalibration = () => {
+    if (!canUseSupplies || consumableCounts.recalibration <= 0) return;
+    soundEngine.playLegendaryActivation();
+    const reshaped = triggerRealityBreaker(displayGrid);
+    setDisplayGrid(reshaped);
+    onMoveResolved({
+      nextGrid: reshaped, scoreDelta: 0, xpDelta: 0, moveDelta: 0,
+      clearedByColor: { red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0 },
+      specialsCreated: 0, obstaclesBroken: 0, bossHits: 0, highestCombo: 0,
+      disruptorOutgoing: 0, consumableUsed: 'recalibration',
+    });
+    setLegendaryOverlay('FIELD RECALIBRATION');
+    window.setTimeout(() => setLegendaryOverlay(null), 1500);
+  };
+
+  const useOrbitalStrike = () => {
+    if (!canUseSupplies || consumableCounts.orbital_strike <= 0) return;
+    let target: { r: number; c: number } | null = null;
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (displayGrid[r][c]?.obstacle === 'boss_core') target = { r, c };
+      }
+    }
+    if (!target) {
+      for (let r = 0; r < GRID_SIZE && !target; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (displayGrid[r][c] && displayGrid[r][c]!.obstacle !== 'none') {
+            target = { r, c };
+            break;
+          }
+        }
+      }
+    }
+    if (!target) return;
+    const nextGrid = cloneGrid(displayGrid);
+    const piece = nextGrid[target.r][target.c];
+    if (!piece) return;
+    const wasBoss = piece.obstacle === 'boss_core';
+    piece.obstacleHp -= 1;
+    const destroyed = piece.obstacleHp <= 0;
+    const obstaclesBroken = destroyed && !wasBoss ? 1 : 0;
+    if (destroyed) {
+      piece.obstacle = 'none';
+      piece.obstacleHp = 0;
+    }
+    setDisplayGrid(nextGrid);
+    soundEngine.playSpecialBlast();
+    onMoveResolved({
+      nextGrid, scoreDelta: 0, xpDelta: 0, moveDelta: 0,
+      clearedByColor: { red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0 },
+      specialsCreated: 0, obstaclesBroken, bossHits: wasBoss ? 1 : 0, highestCombo: 0,
+      disruptorOutgoing: 0, consumableUsed: 'orbital_strike',
+    });
+    setLegendaryOverlay(wasBoss ? 'ORBITAL STRIKE · BOSS ARMOR HIT' : 'ORBITAL STRIKE · OBSTACLE HIT');
+    window.setTimeout(() => setLegendaryOverlay(null), 1500);
+  };
+
   const synState = evaluateSynergyModifiers(run.powerUps);
   const overclockState = getOverclockModifiers(run.overclocks || []);
   const xpPct = Math.min(100, Math.round((run.xp / run.xpToNext) * 100));
@@ -970,6 +1047,32 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               </div>
             </div>
           )}
+
+          <div className="pt-2.5 border-t border-cyan-400/20 space-y-2">
+            <div className="text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+              <Crosshair className="w-3.5 h-3.5" /> FIELD CONSUMABLES
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button type="button" disabled={!canUseSupplies || consumableCounts.chrono_charge <= 0} onClick={useChronoCharge} className="rounded-lg border border-cyan-400/25 bg-cyan-950/30 p-2 text-left disabled:opacity-35">
+                <Clock className="w-4 h-4 text-cyan-300 mb-1" />
+                <div className="text-[9px] font-extrabold text-white">Chrono</div>
+                <div className="text-[9px] text-cyan-200">+3 moves</div>
+                <div className="text-[9px] font-mono text-slate-400">×{consumableCounts.chrono_charge}</div>
+              </button>
+              <button type="button" disabled={!canUseSupplies || consumableCounts.recalibration <= 0} onClick={useRecalibration} className="rounded-lg border border-violet-400/25 bg-violet-950/30 p-2 text-left disabled:opacity-35">
+                <Shuffle className="w-4 h-4 text-violet-300 mb-1" />
+                <div className="text-[9px] font-extrabold text-white">Recalibrate</div>
+                <div className="text-[9px] text-violet-200">Reshape board</div>
+                <div className="text-[9px] font-mono text-slate-400">×{consumableCounts.recalibration}</div>
+              </button>
+              <button type="button" disabled={!canUseSupplies || consumableCounts.orbital_strike <= 0 || !displayGrid.some((row) => row.some((piece) => piece && piece.obstacle !== 'none'))} onClick={useOrbitalStrike} className="rounded-lg border border-rose-400/25 bg-rose-950/30 p-2 text-left disabled:opacity-35">
+                <Crosshair className="w-4 h-4 text-rose-300 mb-1" />
+                <div className="text-[9px] font-extrabold text-white">Orbital</div>
+                <div className="text-[9px] text-rose-200">Hit 1 obstacle</div>
+                <div className="text-[9px] font-mono text-slate-400">×{consumableCounts.orbital_strike}</div>
+              </button>
+            </div>
+          </div>
 
           {/* Active Synergies */}
           {synState.activeSynergies.length > 0 && (
