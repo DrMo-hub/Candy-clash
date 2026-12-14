@@ -28,12 +28,39 @@ export function randomCandyColor(
 ): CandyColor {
   const starObjective = roundConfig.objectives.some((o) => o.kind === 'collect_stars');
   const starStacks = getStackCount(owned, 'star_collector');
+  const predictorStacks = getStackCount(owned, 'starfield_predictor');
   const godMult = getGodMultiplier(owned);
-  const starChance = (starObjective ? 0.14 : 0.04) + starStacks * 0.05 * godMult;
-  if (rng() < Math.min(0.32, starChance)) {
-    return 'star';
+  const starChance = (starObjective ? 0.14 : 0.04) + starStacks * 0.05 * godMult + predictorStacks * 0.05;
+  if (rng() < Math.min(0.42, starChance)) return 'star';
+
+  const cardIds: Record<Exclude<CandyColor, 'star'>, string> = {
+    red: 'ruby_probability_array',
+    blue: 'sapphire_probability_array',
+    green: 'emerald_probability_array',
+    yellow: 'amber_probability_array',
+    purple: 'amethyst_probability_array',
+    orange: 'tangerine_probability_array',
+  };
+  const weighted = BASIC_COLORS.map((color) => ({
+    color,
+    weight: 1 + Math.min(2.5, getStackCount(owned, cardIds[color]) * 0.35),
+  }));
+  const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+  let roll = rng() * totalWeight;
+  for (const item of weighted) {
+    roll -= item.weight;
+    if (roll <= 0) return item.color;
   }
-  return BASIC_COLORS[Math.floor(rng() * BASIC_COLORS.length)];
+  return 'orange';
+}
+
+function rollFabricatedSpecial(owned: OwnedPowerUp[], rng: () => number = Math.random): SpecialType {
+  const chance = Math.min(0.2, getStackCount(owned, 'special_fabricator') * 0.04);
+  if (rng() >= chance) return 'none';
+  const roll = rng();
+  if (roll < 0.72) return 'striped_h';
+  if (roll < 0.96) return 'wrapped';
+  return 'color_bomb';
 }
 
 export function createPiece(
@@ -289,7 +316,7 @@ export function createInitialBoard(
         color = BASIC_COLORS[Math.floor(Math.random() * BASIC_COLORS.length)];
         tries++;
       }
-      grid[r][c] = createPiece(color, 'none', false);
+      grid[r][c] = createPiece(color, rollFabricatedSpecial(ownedPowerUps), false);
     }
   }
 
@@ -902,7 +929,7 @@ export function resolveCascadeWave(
             color = neighborColor;
           }
         }
-        grid[r][c] = createPiece(color, 'none', true);
+        grid[r][c] = createPiece(color, rollFabricatedSpecial(ownedPowerUps), true);
       }
     }
   }
