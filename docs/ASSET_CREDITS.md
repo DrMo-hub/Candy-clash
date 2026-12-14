@@ -20,3 +20,11 @@ The 3D crystal pieces and board geometry in `src/components/PrismBoard3D.tsx` ar
 https://github.com/fasih-nasir/candycrush
 
 The reference repository has no visible licence file. Its README describes a simple HTML/CSS/JavaScript 8×8 drag-and-drop match-3 game with image-based candies, animated refill, score and timer. Its source and image/audio assets are not copied into PRISMFRONT. The reference is used only for broad gameplay and presentation inspiration until its author supplies a reuse licence.
+
+## Boss battle music
+
+- **Battle Theme One Loop** — HydroGene, hosted by 3D Valley.
+- Format: MP3, 59-second loop.
+- Licence: CC0 / public domain as listed by the 3D Valley music library.
+- Source: https://3dvalley.com/music
+- Direct audio: https://static.3dvalley.com/hg/hg-16bit-rpg-music.01_Battle_Theme_I_loop/01_Battle_Theme_I_loop_.mp3
