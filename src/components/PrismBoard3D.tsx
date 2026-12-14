@@ -339,7 +339,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
         group.add(ring);
       }
 
-      const cellKey = \`\${r},\${c}\`;
+      const cellKey = r + ',' + c;
       const isPopping = poppingKeys.has(cellKey);
       if (isPopping) group.scale.setScalar(1.22);
       stage.add(group);
