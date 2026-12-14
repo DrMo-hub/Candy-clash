@@ -570,7 +570,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const xpPct = Math.min(100, Math.round((run.xp / run.xpToNext) * 100));
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-4 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+    <div className="relative z-10 w-full max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-4 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-5 items-start">
       {/* LEFT COMMAND PANEL (Objectives, Round, Opponent Telemetry) */}
       <div className="w-full lg:col-span-4 space-y-2.5 sm:space-y-3">
         {/* Top Compact Round & Moves Strip */}
