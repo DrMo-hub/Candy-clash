@@ -189,6 +189,14 @@ export default function App() {
   }, [audio]);
 
   useEffect(() => {
+    if (!activeRun || activeRun.status === 'run_victory' || activeRun.status === 'run_defeat') {
+      soundEngine.stopMusic();
+      return;
+    }
+    soundEngine.startMusic(activeRun.roundConfig.isBoss ? 'boss' : 'exploration');
+  }, [activeRun?.runId, activeRun?.roundConfig.isBoss, activeRun?.status]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
     } catch {
