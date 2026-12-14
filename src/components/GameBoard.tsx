@@ -815,10 +815,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       {/* CENTER 8x8 CANDY CLASH GRID */}
       <div className="w-full lg:col-span-5 flex flex-col items-center prismfront-board-frame">
         <div
-          className={`relative w-full max-w-[460px] aspect-square rounded-3xl p-2 sm:p-3 prismfront-board-frame bg-gradient-to-b from-[#17213f] to-[#0b1123] border-2 border-amber-500/35 shadow-[0_20px_50px_rgba(0,0,0,0.65)] select-none touch-none ${
-            shakeBoard ? 'animate-screen-shake' : '',
-            specialComboCinematic ? 'animate-special-combo-zoom' : ''
-          }`}
+          className={`relative w-full max-w-[460px] aspect-square rounded-3xl p-2 sm:p-3 prismfront-board-frame bg-gradient-to-b from-[#17213f] to-[#0b1123] border-2 border-amber-500/35 shadow-[0_20px_50px_rgba(0,0,0,0.65)] select-none touch-none ${shakeBoard ? 'animate-screen-shake' : ''} ${specialComboCinematic ? 'animate-special-combo-zoom' : ''}`}
         >
           {/* Combo Callout + escalating flame meter */}
           {comboBanner && (
