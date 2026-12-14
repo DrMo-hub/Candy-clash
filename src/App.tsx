@@ -57,6 +57,7 @@ import {
 import { createInitialBoard, injectDisruptorObstacles } from './utils/matchEngine';
 import { soundEngine } from './utils/sound';
 import { evaluateSynergyModifiers } from './utils/synergyEngine';
+import { getOverclockModifiers, OverclockDef, rollThreeOverclocks } from './data/overclocks';
 
 type NavTab =
   | 'play'
@@ -159,6 +160,7 @@ export default function App() {
   const [pendingBonusMoves, setPendingBonusMoves] = useState(0);
   const [shopChoices, setShopChoices] = useState<PowerUpDef[]>([]);
   const [shopRerolled, setShopRerolled] = useState(false);
+  const [overclockChoices, setOverclockChoices] = useState<OverclockDef[]>([]);
 
   // Pause & notifications
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -198,9 +200,14 @@ export default function App() {
     if (activeRun?.status === 'round_won') {
       setShopChoices(rollThreePowerUps(activeRun.powerUps));
       setShopRerolled(false);
+      const selectedThisSector = (activeRun.overclockedRounds || []).includes(activeRun.currentRound);
+      setOverclockChoices(!selectedThisSector && (activeRun.overclocks?.length || 0) < 5
+        ? rollThreeOverclocks(activeRun.overclocks || [])
+        : []);
     } else {
       setShopChoices([]);
       setShopRerolled(false);
+      setOverclockChoices([]);
     }
   }, [activeRun?.status, activeRun?.currentRound]);
 
@@ -513,6 +520,8 @@ export default function App() {
         if (!prev) return prev;
 
         const syn = evaluateSynergyModifiers(prev.powerUps);
+        const overclockMods = getOverclockModifiers(prev.overclocks || []);
+        const effectiveScoreDelta = Math.round(payload.scoreDelta * (1 + overclockMods.scoreBonus + (payload.highestCombo > 1 ? overclockMods.cascadeBonus : 0)));
         const totalCandiesThisMove = Object.values(payload.clearedByColor).reduce((a, b) => a + b, 0);
         const previousColorTotals = prev.totalMatchedByColor || {
           red: 0, blue: 0, green: 0, yellow: 0, purple: 0, orange: 0, star: 0,
@@ -544,8 +553,8 @@ export default function App() {
           setBoardAlert(promotions.join('  •  '));
           setTimeout(() => setBoardAlert(null), 4200);
         }
-        const nextScore = prev.score + payload.scoreDelta;
-        const nextRoundScore = prev.roundScore + payload.scoreDelta;
+        const nextScore = prev.score + effectiveScoreDelta;
+        const nextRoundScore = prev.roundScore + effectiveScoreDelta;
         let nextMovesLeft = Math.max(0, prev.movesLeft + payload.moveDelta);
 
         // Adrenaline Dose: below 4 moves left gains emergency +2 moves (check via roundScore/reserve flag)
@@ -718,7 +727,7 @@ export default function App() {
 
             const coinMintBonus = 1 + getStackCount(prev.powerUps, 'coin_mint') * 0.2;
             const roundCoins = roundCompleted
-              ? Math.round(prev.roundConfig.coinReward * coinMintBonus)
+              ? Math.round(prev.roundConfig.coinReward * coinMintBonus * (1 + overclockMods.coinBonus))
               : 0;
 
             const nextStreak =
@@ -824,6 +833,21 @@ export default function App() {
     }));
   };
 
+  const handleEngageOverclock = (overclock: OverclockDef) => {
+    if (!activeRun || activeRun.status !== 'round_won') return;
+    if ((activeRun.overclockedRounds || []).includes(activeRun.currentRound)) return;
+    if ((activeRun.overclocks || []).length >= 5) return;
+    soundEngine.playClick();
+    setActiveRun((prev) => prev ? {
+      ...prev,
+      overclocks: [...(prev.overclocks || []), overclock.id],
+      overclockedRounds: [...(prev.overclockedRounds || []), prev.currentRound],
+    } : prev);
+    setOverclockChoices([]);
+    setBoardAlert(overclock.tier + ' overclock engaged: ' + overclock.name);
+    setTimeout(() => setBoardAlert(null), 2800);
+  };
+
   const handlePurchaseSupply = (powerUp: PowerUpDef) => {
     const price = { Common: 45, Uncommon: 65, Rare: 90, Epic: 125, Legendary: 165 }[powerUp.rarity];
     if (profile.coins < price || !activeRun || activeRun.status !== 'round_won') return;
@@ -861,13 +885,22 @@ export default function App() {
     setActiveRun((prev) => {
       if (!prev) return prev;
       const nextRoundNum = prev.currentRound + 1;
-      const nextConfig = generateRoundConfig(
+      const generatedConfig = generateRoundConfig(
         nextRoundNum,
         prev.totalRounds,
         prev.difficulty,
         prev.powerUps,
         prev.runSeed
       );
+      const overclockMods = getOverclockModifiers(prev.overclocks || []);
+      const nextConfig = {
+        ...generatedConfig,
+        movesAllowed: Math.max(3, generatedConfig.movesAllowed - overclockMods.movePenalty),
+        objectives: generatedConfig.objectives.map((objective) => ({
+          ...objective,
+          target: Math.max(1, Math.ceil(objective.target * (1 + overclockMods.objectivePenalty))),
+        })),
+      };
       const nextGrid = createInitialBoard(nextConfig, prev.powerUps);
 
       // Move bonuses for new round: Reserve pool + Tactical Reserve + Sugar Rush + Chrono Citadel + Shockwave Boots
@@ -1125,6 +1158,43 @@ export default function App() {
                     +{activeRun.movesLeft}
                   </div>
                 </div>
+              </div>
+              <div className="rounded-2xl border border-fuchsia-400/25 bg-[#130d24] p-3 sm:p-4 text-left space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><div className="text-[10px] font-black tracking-[0.18em] text-fuchsia-300">REACTOR OVERCLOCK</div><div className="text-xs text-slate-400">Choose one experimental rule-set for this run · maximum five</div></div>
+                  <span className="text-[10px] font-mono-tabular text-fuchsia-200">{(activeRun.overclocks || []).length}/5 INSTALLED</span>
+                </div>
+                {overclockChoices.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {overclockChoices.map((overclock) => {
+                      const tierStyle = overclock.tier === 'Stable' ? 'border-emerald-400/45 bg-emerald-950/20'
+                        : overclock.tier === 'Unstable' ? 'border-amber-400/50 bg-amber-950/20'
+                        : 'border-rose-400/55 bg-rose-950/25';
+                      const tierText = overclock.tier === 'Stable' ? 'text-emerald-300'
+                        : overclock.tier === 'Unstable' ? 'text-amber-300' : 'text-rose-300';
+                      return (
+                        <div key={overclock.id} className={\`rounded-xl border p-3 flex flex-col gap-2 \${tierStyle}\`}>
+                          <div className={\`text-[9px] font-black tracking-[0.16em] \${tierText}\`}>{overclock.tier.toUpperCase()}</div>
+                          <div className="text-sm font-extrabold text-white">{overclock.name}</div>
+                          <p className="text-[10px] leading-relaxed text-slate-300">{overclock.description}</p>
+                          <div className="space-y-1">
+                            {overclock.positiveEffects.map((effect) => <div key={effect} className="text-[10px] text-emerald-300">+ {effect}</div>)}
+                            {overclock.negativeEffects.map((effect) => <div key={effect} className="text-[10px] text-rose-300">− {effect}</div>)}
+                          </div>
+                          <button type="button" onClick={() => handleEngageOverclock(overclock)} className="mt-auto min-h-[36px] rounded-lg bg-fuchsia-300 hover:bg-fuchsia-200 text-slate-950 font-extrabold text-[10px] tracking-wider">ENGAGE OVERCLOCK</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    {(activeRun.overclockedRounds || []).includes(activeRun.currentRound)
+                      ? 'Overclock locked for this sector. Your reactor configuration is sealed.'
+                      : (activeRun.overclocks || []).length >= 5
+                        ? 'Maximum reactor load reached. Five overclocks are already installed.'
+                        : 'No further overclock configurations are available.'}
+                  </p>
+                )}
               </div>
               <div className="rounded-2xl border border-cyan-400/25 bg-[#071321] p-3 sm:p-4 text-left space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
