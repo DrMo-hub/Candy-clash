@@ -100,7 +100,7 @@ export const CandyPiece: React.FC<CandyPieceProps> = React.memo(
 
     return (
       <div
-        className={`relative w-full h-full flex items-center justify-center select-none pointer-events-none transition-transform duration-150 ${animClass} ${
+        className={`prismfront-crystal relative w-full h-full flex items-center justify-center select-none pointer-events-none transition-transform duration-150 ${animClass} ${
           selected ? 'scale-110 z-20' : ''
         } ${hinted ? 'ring-2 ring-amber-300 rounded-xl shadow-[0_0_16px_rgba(251,191,36,0.75)]' : ''}`}
         style={fallingDistance > 0 ? ({ '--fall-offset': `-${fallingDistance * 100}%`, animationDuration: `${Math.min(330, 170 + fallingDistance * 22)}ms` } as React.CSSProperties) : undefined}
