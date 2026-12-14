@@ -717,6 +717,7 @@ export default function App() {
           obstaclesDestroyed: prev.obstaclesDestroyed + payload.obstaclesBroken,
           totalMatched: prev.totalMatched + totalCandiesThisMove,
           totalMatchedByColor: nextColorTotals,
+          consumables: nextConsumables,
           realityBreakerUsedThisRound:
             prev.realityBreakerUsedThisRound || Boolean(payload.realityBreakerUsed),
           status: nextStatus,
