@@ -13,7 +13,7 @@ import {
 import { evaluateSynergyModifiers } from './synergyEngine';
 
 export const GRID_SIZE = 8;
-const BASIC_COLORS: CandyColor[] = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
+const BASIC_COLORS: Exclude<CandyColor, 'star'>[] = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
 
 let pieceCounter = 0;
 export function nextPieceId(): string {
