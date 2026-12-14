@@ -85,7 +85,8 @@ export const NovaGuide: React.FC<NovaGuideProps> = ({
       return true;
     }
   });
-  const [step, setStep] = useState(0);\n  const [tipOpen, setTipOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [tipOpen, setTipOpen] = useState(false);
 
   const fieldTip = useMemo(() => {
     if (!isBattle) {
@@ -123,11 +124,12 @@ export const NovaGuide: React.FC<NovaGuideProps> = ({
         {tipOpen && <div className="nova-tip-bubble">
           <span className="nova-tip-label"><Lightbulb size={12} /> NOVA / FIELD TIP</span>
           <span>{fieldTip}</span>
-        </div>
+        </div>}
         <button
           type="button"
           className="nova-orb-button"
-          onClick={reopenBriefing}
+          onClick={() => { setTipOpen((value) => !value); reopenBriefing(); }}
+          aria-expanded={tipOpen}
           aria-label="Open NOVA tactical guide"
           title="Ask NOVA for guidance"
         >
