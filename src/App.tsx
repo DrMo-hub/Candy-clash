@@ -36,7 +36,7 @@ import {
   INITIAL_LEADERBOARD_RIVALS,
   MEDALS,
 } from './data/medals';
-import { getPowerUpById, getStackCount, rollThreePowerUps } from './data/powerups';
+import { getPowerUpById, getStackCount, POWER_UPS, rollThreePowerUps } from './data/powerups';
 import { generateRoundConfig } from './data/rounds';
 import {
   ActiveRoomInfo,
@@ -1580,7 +1580,7 @@ export default function App() {
                     className="min-h-[48px] rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 px-3 flex items-center justify-center gap-2 text-xs font-bold text-amber-200"
                   >
                     <Sparkles className="w-4 h-4" />
-                    56 Power-Ups Codex
+                    {POWER_UPS.length} Power-Ups Codex
                   </button>
                 </div>
               </div>
