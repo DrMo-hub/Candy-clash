@@ -35,27 +35,39 @@ const GUIDE_STEPS = [
   },
   {
     tag: '05 / BUILD CRAFT',
-    title: 'Choose your doctrine.',
-    body: 'As you gain experience, choose one of three upgrades. Some improve score, others reward cascades, special pieces, objectives, or survival. Stack compatible upgrades and hunt for synergies that transform your strategy.',
+    title: 'Forge a coherent upgrade build.',
+    body: 'Each level-up offers three upgrades. Some improve score, others reward cascades, special pieces, objectives, or survival. Stack compatible upgrades and hunt for synergies that transform your strategy.',
     tip: 'Do not pick only the highest rarity. A coherent build often beats a collection of unrelated powerful items.',
   },
   {
-    tag: '06 / REACTOR RISK',
+    tag: '06 / COMMAND DOCTRINE',
+    title: 'Choose how your campaign begins.',
+    body: 'Before deployment, select one of four doctrines: Vanguard, Artificer, Navigator, or Quartermaster. Each starts with a different pair of upgrades and a distinct move bonus. Your doctrine changes the opening strategy, not the objective rules.',
+    tip: 'Vanguard is resilient, Artificer opens aggressively, Navigator favours Star objectives, and Quartermaster builds resources for later sectors.',
+  },
+  {
+    tag: '07 / SIGNAL INTELLIGENCE',
+    title: 'Change the crystal probabilities.',
+    body: 'Signal Cards alter the weighted crystal feed. Colour arrays make one crystal type appear more often, Starfield Predictor increases rare Star frequency, and Special Fabricator can upgrade fresh crystals into special units.',
+    tip: 'Choose a signal card that supports your current mission or build. These are probability weights, not guarantees.',
+  },
+  {
+    tag: '08 / FIELD CONSUMABLES',
+    title: 'Keep emergency tools in reserve.',
+    body: 'Your field kit begins with a Chrono Charge for three extra moves, Recalibration to reshape the board, and an Orbital Strike to damage an obstacle or boss core. Each charge is single-use for that run.',
+    tip: 'Save the Orbital Strike for a boss core or a barrier blocking a valuable lane. Use Recalibration when the board has lost its best opportunities.',
+  },
+  {
+    tag: '09 / REACTOR RISK',
     title: 'Power always has a price.',
     body: 'Between sectors, the reactor can accept one overclock. Stable configurations offer a modest benefit. Unstable configurations trade a strong benefit for a penalty. Experimental configurations can transform a run, but they also increase mission difficulty and reduce your move reserve.',
     tip: 'Read both the positive and negative effects. An overclock should strengthen the build you are already creating, not sabotage your mission plan.',
   },
   {
-    tag: '07 / SECTOR OPERATIONS',
+    tag: '10 / SECTOR OPERATIONS',
     title: 'Read the objective. Respect the threat.',
-    body: 'Each sector has a mission and a limited move budget. Clear the stated objective before your moves run out. Frozen crystals, stone barriers, and boss cores can change what counts as a good move. Between sectors, use the Quartermaster’s cache to purchase upgrades with earned credits.',
-    tip: 'When a boss appears, inspect its mechanic first. Save area attacks for moments when they can hit valuable targets.',
-  },
-  {
-    tag: '08 / COMMANDER’S DOCTRINE',
-    title: 'Every run should teach you something.',
-    body: 'Experiment with different upgrade combinations, unlock new rewards, improve your records, and refine your approach. A failed run is useful intelligence: identify which decisions cost you momentum, then adapt.',
-    tip: 'Commander, your strongest weapon is not luck. It is learning to recognise opportunities before they appear.',
+    body: 'Each sector has a mission and a limited move budget. Frozen crystals, stone barriers, and boss cores change what counts as a good move. Between sectors, use the Quartermaster’s cache to purchase upgrades. Every failed run is useful intelligence: learn, adapt, and redeploy.',
+    tip: 'When a boss appears, inspect its mechanic first. Save area attacks for moments when they can hit valuable targets. Your strongest weapon is learning to recognise opportunities before they appear.',
   },
 ];
 
