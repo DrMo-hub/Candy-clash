@@ -1,4 +1,5 @@
 name: PRISMFRONT CI
+# Runs dependency, TypeScript, and production-bundle validation on every main update.
 
 on:
   push:
