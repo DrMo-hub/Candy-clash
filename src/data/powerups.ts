@@ -635,7 +635,19 @@ export const POWER_UPS: PowerUpDef[] = [
     iconKey: 'shield',
     stackable: true,
   },
+
 ];
+
+POWER_UPS.push(
+  { id: 'ruby_probability_array', name: 'Ruby Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Ruby crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Ruby spawn weight per stack', synergyTags: ['Signal', 'Ruby', 'Probability'], iconKey: 'gem', stackable: true },
+  { id: 'sapphire_probability_array', name: 'Sapphire Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Sapphire crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Sapphire spawn weight per stack', synergyTags: ['Signal', 'Sapphire', 'Probability'], iconKey: 'droplet', stackable: true },
+  { id: 'emerald_probability_array', name: 'Emerald Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Emerald crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Emerald spawn weight per stack', synergyTags: ['Signal', 'Emerald', 'Probability'], iconKey: 'leaf', stackable: true },
+  { id: 'amber_probability_array', name: 'Amber Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Amber crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Amber spawn weight per stack', synergyTags: ['Signal', 'Amber', 'Probability'], iconKey: 'sun', stackable: true },
+  { id: 'amethyst_probability_array', name: 'Amethyst Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Amethyst crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Amethyst spawn weight per stack', synergyTags: ['Signal', 'Amethyst', 'Probability'], iconKey: 'gem', stackable: true },
+  { id: 'tangerine_probability_array', name: 'Tangerine Signal Card', rarity: 'Rare', archetype: 'Objective', description: 'Reweights the crystal feed toward Tangerine crystals. The effect stacks with duplicate cards.', effectSummary: '+35% Tangerine spawn weight per stack', synergyTags: ['Signal', 'Tangerine', 'Probability'], iconKey: 'citrus', stackable: true },
+  { id: 'starfield_predictor', name: 'Starfield Predictor', rarity: 'Epic', archetype: 'Objective', description: 'A probabilistic navigation card that increases the frequency of rare Star crystals.', effectSummary: '+5% Star spawn chance per stack', synergyTags: ['Signal', 'Star', 'Probability'], iconKey: 'star', stackable: true },
+  { id: 'special_fabricator', name: 'Special Fabricator', rarity: 'Epic', archetype: 'Special', description: 'A micro-forge occasionally upgrades a fresh crystal into a special unit during refills.', effectSummary: '+4% special crystal chance per stack, capped at 20%', synergyTags: ['Signal', 'Special', 'Probability'], iconKey: 'zap', stackable: true }
+);
 
 export const SYNERGIES: SynergyDef[] = [
   {
