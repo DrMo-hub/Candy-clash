@@ -151,7 +151,6 @@ class SoundEngine {
       this.musicAudio.preload = 'auto';
       this.musicAudio.loop = true;
       this.musicAudio.volume = Math.max(0, Math.min(1, this.settings.musicVolume));
-      this.musicAudio.crossOrigin = 'anonymous';
     }
     if (this.musicAudio.paused) {
       void this.musicAudio.play().catch(() => {
