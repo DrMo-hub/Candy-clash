@@ -129,10 +129,14 @@ function addUniform(group: THREE.Group, rank: number, helmetMaterial: THREE.Mate
   const insigniaCount = rank <= 8 ? Math.min(4, rank) : rank <= 14 ? Math.min(3, rank - 8) : Math.min(4, rank - 14);
   for (let i = 0; i < insigniaCount; i++) {
     if (rank <= 8) {
-      const chevron = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.022), trimMaterial);
-      chevron.position.set((i - (insigniaCount - 1) / 2) * 0.095, -0.31, 0.45);
-      chevron.rotation.z = Math.PI / 2;
-      group.add(chevron);
+      const x = (i - (insigniaCount - 1) / 2) * 0.095;
+      const left = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.022), trimMaterial);
+      left.position.set(x - 0.018, -0.31, 0.45);
+      left.rotation.z = 0.62;
+      const right = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.022), trimMaterial);
+      right.position.set(x + 0.018, -0.31, 0.45);
+      right.rotation.z = -0.62;
+      group.add(left, right);
     } else if (rank <= 14) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.11, 0.026), trimMaterial);
       bar.position.set((i - (insigniaCount - 1) / 2) * 0.075, -0.31, 0.45);
