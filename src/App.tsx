@@ -895,6 +895,24 @@ export default function App() {
     setTimeout(() => setBoardAlert(null), 2200);
   };
 
+  const handlePurchaseConsumable = (id: FieldConsumableId) => {
+    const prices: Record<FieldConsumableId, number> = { chrono_charge: 35, recalibration: 40, orbital_strike: 55 };
+    const labels: Record<FieldConsumableId, string> = { chrono_charge: 'Chrono Charge', recalibration: 'Recalibration', orbital_strike: 'Orbital Strike' };
+    const price = prices[id];
+    if (!activeRun || activeRun.status !== 'round_won' || profile.coins < price) return;
+    soundEngine.playClick();
+    setProfile((prev) => ({ ...prev, coins: Math.max(0, prev.coins - price) }));
+    setActiveRun((prev) => prev ? {
+      ...prev,
+      consumables: {
+        ...(prev.consumables || { chrono_charge: 0, recalibration: 0, orbital_strike: 0 }),
+        [id]: (prev.consumables?.[id] || 0) + 1,
+      },
+    } : prev);
+    setBoardAlert(labels[id] + ' replenished · ' + price + ' credits');
+    setTimeout(() => setBoardAlert(null), 2200);
+  };
+
   const handleRerollSupply = () => {
     if (!activeRun || shopRerolled || profile.coins < 30) return;
     soundEngine.playClick();
@@ -1247,6 +1265,22 @@ export default function App() {
                   </div>
                 ) : <p className="text-xs text-emerald-300">Supply cache cleared. Your build is ready for the next sector.</p>}
                 <div className="flex items-center justify-between gap-3"><button type="button" disabled={shopRerolled || profile.coins < 30} onClick={handleRerollSupply} className="min-h-[36px] px-3 rounded-lg border border-slate-700 text-[10px] font-bold text-slate-300 disabled:opacity-40">{shopRerolled ? 'REFRESH USED' : 'REFRESH OFFERS · 30 CR'}</button><span className="text-[9px] text-slate-500">Purchases are optional. Unspent credits remain yours.</span></div>
+                <div className="pt-3 border-t border-cyan-400/15 space-y-2">
+                  <div className="text-[10px] font-black tracking-[0.16em] text-cyan-200">FIELD SUPPLY DEPOT · REPLENISH CHARGES</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {([
+                      { id: 'chrono_charge', label: 'Chrono Charge', detail: '+3 moves', price: 35 },
+                      { id: 'recalibration', label: 'Recalibration', detail: 'Reshape board', price: 40 },
+                      { id: 'orbital_strike', label: 'Orbital Strike', detail: 'Damage a barrier or boss', price: 55 },
+                    ] as { id: FieldConsumableId; label: string; detail: string; price: number }[]).map((item) => (
+                      <button key={item.id} type="button" disabled={profile.coins < item.price} onClick={() => handlePurchaseConsumable(item.id)} className="min-h-[54px] rounded-xl border border-cyan-400/20 bg-cyan-950/20 p-2 text-left disabled:opacity-35">
+                        <span className="block text-[10px] font-extrabold text-white">{item.label}</span>
+                        <span className="block text-[9px] text-slate-400">{item.detail}</span>
+                        <span className="block text-[10px] font-mono font-bold text-cyan-200 mt-1">{item.price} CR · BUY</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
