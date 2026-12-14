@@ -34,6 +34,9 @@ These are design patterns, not assets, code, names, narrative, or UI to reproduc
 - Added four selectable starting doctrines with distinct opening power-up loadouts and move bonuses.
 - Added collectible signal cards that change weighted colour spawn probabilities, Star frequency, and special-piece fabrication odds.
 - Added three single-use field consumables: Chrono Charge (+3 moves), Recalibration (board reshuffle), and Orbital Strike (obstacle/boss-core damage).
+- Added a Quartermaster depot that sells replenishment charges with earned credits.
+- Added a discovery-aware relic codex: acquired items reveal their name, description, and effects; undiscovered entries remain classified.
+- Added distinct boss behaviours: Citadel core repair, Mirror colour echoes, and Tempest stone fortifications.
 - Replaced the oscillator-generated background pad with CC0 hybrid-orchestral exploration music and a separate CC0 looping boss battle theme. See `docs/ASSET_CREDITS.md`.
 - Added a Quartermaster Supply Cache between sectors. Players can buy run upgrades with earned credits and refresh the offers once per intermission.
 - Added Stable, Unstable, and Experimental reactor overclocks with stackable score, cascade, credit, move-budget, and objective-difficulty modifiers.
