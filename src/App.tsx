@@ -156,6 +156,8 @@ export default function App() {
   // Level-up modal state
   const [levelUpChoices, setLevelUpChoices] = useState<PowerUpDef[]>([]);
   const [pendingBonusMoves, setPendingBonusMoves] = useState(0);
+  const [shopChoices, setShopChoices] = useState<PowerUpDef[]>([]);
+  const [shopRerolled, setShopRerolled] = useState(false);
 
   // Pause & notifications
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -190,6 +192,16 @@ export default function App() {
       // Ignore
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (activeRun?.status === 'round_won') {
+      setShopChoices(rollThreePowerUps(activeRun.powerUps));
+      setShopRerolled(false);
+    } else {
+      setShopChoices([]);
+      setShopRerolled(false);
+    }
+  }, [activeRun?.status, activeRun?.currentRound]);
 
   useEffect(() => {
     if (activeRun && activeRun.status !== 'run_victory' && activeRun.status !== 'run_defeat') {
@@ -811,6 +823,38 @@ export default function App() {
     }));
   };
 
+  const handlePurchaseSupply = (powerUp: PowerUpDef) => {
+    const price = { Common: 45, Uncommon: 65, Rare: 90, Epic: 125, Legendary: 165 }[powerUp.rarity];
+    if (profile.coins < price || !activeRun || activeRun.status !== 'round_won') return;
+    soundEngine.playClick();
+    if (powerUp.rarity === 'Legendary') soundEngine.playLegendaryActivation();
+    setProfile((prev) => ({ ...prev, coins: Math.max(0, prev.coins - price) }));
+    setActiveRun((prev) => {
+      if (!prev) return prev;
+      const existing = prev.powerUps.find((item) => item.defId === powerUp.id);
+      const nextPowerUps: OwnedPowerUp[] = existing
+        ? prev.powerUps.map((item) => item.defId === powerUp.id
+            ? { ...item, stacks: item.stacks + 1,
+                chargesRemaining: powerUp.consumableCharges
+                  ? (item.chargesRemaining ?? 0) + powerUp.consumableCharges
+                  : item.chargesRemaining }
+            : item)
+        : [...prev.powerUps, { defId: powerUp.id, stacks: 1, chargesRemaining: powerUp.consumableCharges }];
+      return { ...prev, powerUps: nextPowerUps };
+    });
+    setShopChoices((prev) => prev.filter((item) => item.id !== powerUp.id));
+    setBoardAlert(powerUp.name + ' acquired · ' + price + ' credits');
+    setTimeout(() => setBoardAlert(null), 2200);
+  };
+
+  const handleRerollSupply = () => {
+    if (!activeRun || shopRerolled || profile.coins < 30) return;
+    soundEngine.playClick();
+    setProfile((prev) => ({ ...prev, coins: Math.max(0, prev.coins - 30) }));
+    setShopChoices(rollThreePowerUps(activeRun.powerUps));
+    setShopRerolled(true);
+  };
+
   const handleAdvanceNextRound = () => {
     soundEngine.playClick();
     setActiveRun((prev) => {
@@ -1061,11 +1105,12 @@ export default function App() {
         {/* Round Won Modal */}
         {activeRun.status === 'round_won' && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-3xl bg-[#111930] border-2 border-emerald-400/70 p-6 text-center space-y-4 shadow-2xl">
+            <div className="w-full max-w-3xl rounded-3xl bg-[#111930] border-2 border-emerald-400/70 p-5 sm:p-6 text-center space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
               <div className="text-xs font-mono-tabular font-bold text-emerald-400">
                 ROUND {activeRun.currentRound} CLEARED
               </div>
               <h2 className="text-2xl font-extrabold text-white">Sector Secured!</h2>
+              <p className="text-xs text-slate-400">Quartermaster’s Supply Cache · Spend earned credits to shape your next build.</p>
               <div className="grid grid-cols-2 gap-2.5 text-left">
                 <div className="rounded-xl bg-[#0a1020] p-3">
                   <div className="text-[11px] text-slate-400">Round Score</div>
@@ -1079,6 +1124,33 @@ export default function App() {
                     +{activeRun.movesLeft}
                   </div>
                 </div>
+              </div>
+              <div className="rounded-2xl border border-cyan-400/25 bg-[#071321] p-3 sm:p-4 text-left space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div><div className="text-[10px] font-black tracking-[0.18em] text-cyan-300">FIELD REQUISITIONS</div><div className="text-xs text-slate-400">Three rotating upgrades · purchases persist for this run</div></div>
+                  <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-amber-300"><Coins className="w-4 h-4" /> {profile.coins.toLocaleString()} CR</div>
+                </div>
+                {shopChoices.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {shopChoices.map((item) => {
+                      const price = { Common: 45, Uncommon: 65, Rare: 90, Epic: 125, Legendary: 165 }[item.rarity];
+                      const tone = item.rarity === 'Legendary' ? 'border-amber-400/60 bg-amber-950/25'
+                        : item.rarity === 'Epic' ? 'border-fuchsia-400/50 bg-fuchsia-950/20'
+                        : item.rarity === 'Rare' ? 'border-sky-400/50 bg-sky-950/20'
+                        : item.rarity === 'Uncommon' ? 'border-emerald-400/40 bg-emerald-950/20'
+                        : 'border-slate-700 bg-slate-900/70';
+                      return (
+                        <div key={item.id} className={\`rounded-xl border p-3 flex flex-col gap-2 \${tone}\`}>
+                          <div className="flex items-center justify-between gap-2 text-[9px] font-black tracking-wider text-slate-300"><span>{item.rarity.toUpperCase()}</span><span>{item.archetype.toUpperCase()}</span></div>
+                          <div className="text-sm font-extrabold text-white">{item.name}</div>
+                          <p className="text-[11px] leading-relaxed text-slate-300 flex-1">{item.effectSummary}</p>
+                          <button type="button" disabled={profile.coins < price} onClick={() => handlePurchaseSupply(item)} className="min-h-[38px] rounded-lg bg-cyan-400 hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-extrabold text-xs">{price} CR · ACQUIRE</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : <p className="text-xs text-emerald-300">Supply cache cleared. Your build is ready for the next sector.</p>}
+                <div className="flex items-center justify-between gap-3"><button type="button" disabled={shopRerolled || profile.coins < 30} onClick={handleRerollSupply} className="min-h-[36px] px-3 rounded-lg border border-slate-700 text-[10px] font-bold text-slate-300 disabled:opacity-40">{shopRerolled ? 'REFRESH USED' : 'REFRESH OFFERS · 30 CR'}</button><span className="text-[9px] text-slate-500">Purchases are optional. Unspent credits remain yours.</span></div>
               </div>
               <button
                 type="button"
