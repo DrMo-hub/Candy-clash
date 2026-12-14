@@ -25,7 +25,7 @@ export const CollectionScreen: React.FC<{
         <div>
           <h2 className="text-2xl font-extrabold text-white">Prism Arsenal &amp; Relic Codex</h2>
           <p className="text-xs text-slate-400">
-            {POWER_UPS.length} tactical power-ups · {EXTENDED_SYNERGIES.length} known synergies · Cosmetic crystal shells
+            {profile.discoveredPowerUpIds?.length || 0}/{POWER_UPS.length} relics catalogued · {EXTENDED_SYNERGIES.length} known synergies · Cosmetic crystal shells
           </p>
         </div>
 
