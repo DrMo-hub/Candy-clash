@@ -1173,8 +1173,8 @@ export default function App() {
                       const tierText = overclock.tier === 'Stable' ? 'text-emerald-300'
                         : overclock.tier === 'Unstable' ? 'text-amber-300' : 'text-rose-300';
                       return (
-                        <div key={overclock.id} className={\`rounded-xl border p-3 flex flex-col gap-2 \${tierStyle}\`}>
-                          <div className={\`text-[9px] font-black tracking-[0.16em] \${tierText}\`}>{overclock.tier.toUpperCase()}</div>
+                        <div key={overclock.id} className={`rounded-xl border p-3 flex flex-col gap-2 ${tierStyle}`}>
+                          <div className={`text-[9px] font-black tracking-[0.16em] ${tierText}`}>{overclock.tier.toUpperCase()}</div>
                           <div className="text-sm font-extrabold text-white">{overclock.name}</div>
                           <p className="text-[10px] leading-relaxed text-slate-300">{overclock.description}</p>
                           <div className="space-y-1">
