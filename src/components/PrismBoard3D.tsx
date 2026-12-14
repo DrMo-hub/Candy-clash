@@ -94,6 +94,45 @@ function makeFace(group: THREE.Group, color: CandyColor) {
   }
 }
 
+function addUniform(group: THREE.Group, rank: number, helmetMaterial: THREE.Material, vestMaterial: THREE.Material, trimMaterial: THREE.Material) {
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), helmetMaterial);
+  helmet.position.set(0, 0.32, 0.13);
+  helmet.scale.set(1.08, 0.72, 0.9);
+  helmet.castShadow = true;
+  group.add(helmet);
+
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.075, 24), vestMaterial);
+  brim.rotation.x = Math.PI / 2;
+  brim.position.set(0, 0.27, 0.18);
+  group.add(brim);
+
+  const vest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.22, 0.14), vestMaterial);
+  vest.position.set(0, -0.31, 0.32);
+  vest.castShadow = true;
+  group.add(vest);
+
+  [-1, 1].forEach((side) => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.3, 0.07), trimMaterial);
+    strap.position.set(side * 0.21, -0.13, 0.31);
+    strap.rotation.z = side * -0.14;
+    group.add(strap);
+    const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.105, 0.09), vestMaterial);
+    pouch.position.set(side * 0.16, -0.31, 0.42);
+    group.add(pouch);
+  });
+
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.035), trimMaterial);
+  badge.position.set(0, -0.3, 0.42);
+  group.add(badge);
+
+  const insigniaCount = Math.min(3, Math.max(0, rank));
+  for (let i = 0; i < insigniaCount; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.022), trimMaterial);
+    stripe.position.set((i - (insigniaCount - 1) / 2) * 0.085, -0.31, 0.45);
+    group.add(stripe);
+  }
+}
+
 function addSpecial(group: THREE.Group, special: string) {
   if (special === 'striped_h' || special === 'striped_v') {
     const stripe = new THREE.Mesh(
@@ -206,6 +245,9 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     const geometryByColor = new Map<CandyColor, THREE.BufferGeometry>();
     (Object.keys(PALETTE) as CandyColor[]).forEach((color) => geometryByColor.set(color, createCandyGeometry(color)));
     const materials = new Map<CandyColor, THREE.MeshPhysicalMaterial>();
+    const helmetMaterial = new THREE.MeshStandardMaterial({ color: 0x66734a, metalness: 0.56, roughness: 0.34 });
+    const vestMaterial = new THREE.MeshStandardMaterial({ color: 0x263b2d, metalness: 0.38, roughness: 0.48 });
+    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0xd5b76b, metalness: 0.88, roughness: 0.2, emissive: 0x6b4b16, emissiveIntensity: 0.18 });
     (Object.entries(PALETTE) as [CandyColor, typeof PALETTE[CandyColor]][]).forEach(([color, tones]) => {
       materials.set(color, new THREE.MeshPhysicalMaterial({
         color: tones.main, metalness: color === 'star' ? 0.42 : 0.12, roughness: 0.16, clearcoat: 1,
@@ -252,6 +294,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
         body.receiveShadow = true;
         group.add(body);
         makeFace(group, piece.color);
+        addUniform(group, Math.floor((totalMatchedByColor[piece.color] || 0) / 1000), helmetMaterial, vestMaterial, trimMaterial);
         addSpecial(group, piece.special);
 
         const rank = Math.floor((totalMatchedByColor[piece.color] || 0) / 1000);
@@ -332,6 +375,9 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       tileMaterials.forEach((material) => material.dispose());
       geometryByColor.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
+      helmetMaterial.dispose();
+      vestMaterial.dispose();
+      trimMaterial.dispose();
       frameMaterial.dispose();
       scene.clear();
     };
