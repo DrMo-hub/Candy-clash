@@ -40,13 +40,19 @@ const GUIDE_STEPS = [
     tip: 'Do not pick only the highest rarity. A coherent build often beats a collection of unrelated powerful items.',
   },
   {
-    tag: '06 / SECTOR OPERATIONS',
+    tag: '06 / REACTOR RISK',
+    title: 'Power always has a price.',
+    body: 'Between sectors, the reactor can accept one overclock. Stable configurations offer a modest benefit. Unstable configurations trade a strong benefit for a penalty. Experimental configurations can transform a run, but they also increase mission difficulty and reduce your move reserve.',
+    tip: 'Read both the positive and negative effects. An overclock should strengthen the build you are already creating, not sabotage your mission plan.',
+  },
+  {
+    tag: '07 / SECTOR OPERATIONS',
     title: 'Read the objective. Respect the threat.',
-    body: 'Each sector has a mission and a limited move budget. Clear the stated objective before your moves run out. Frozen crystals, stone barriers, and boss cores can change what counts as a good move.',
+    body: 'Each sector has a mission and a limited move budget. Clear the stated objective before your moves run out. Frozen crystals, stone barriers, and boss cores can change what counts as a good move. Between sectors, use the Quartermaster’s cache to purchase upgrades with earned credits.',
     tip: 'When a boss appears, inspect its mechanic first. Save area attacks for moments when they can hit valuable targets.',
   },
   {
-    tag: '07 / COMMANDER’S DOCTRINE',
+    tag: '08 / COMMANDER’S DOCTRINE',
     title: 'Every run should teach you something.',
     body: 'Experiment with different upgrade combinations, unlock new rewards, improve your records, and refine your approach. A failed run is useful intelligence: identify which decisions cost you momentum, then adapt.',
     tip: 'Commander, your strongest weapon is not luck. It is learning to recognise opportunities before they appear.',
