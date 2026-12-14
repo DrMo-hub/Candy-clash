@@ -137,6 +137,7 @@ export interface RunState {
   totalRounds: number;
   runSeed: number;
   currentRound: number;
+  doctrine?: string;
   roundConfig: RoundConfig;
   grid: Grid;
   movesLeft: number;
