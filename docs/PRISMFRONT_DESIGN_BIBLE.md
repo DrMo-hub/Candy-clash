@@ -29,7 +29,7 @@ These are design patterns, not assets, code, names, narrative, or UI to reproduc
 
 - Rebranded the command hub and metadata as PRISMFRONT.
 - Added NOVA with a seven-step interactive field manual and contextual field tips.
-- Added a Three.js WebGL crystal-core scene to the command hub.
+- Added a Three.js WebGL crystal-core scene to the command hub and live gameplay.
 - Added perspective, bevel, highlight, and shadow treatment to the existing board and crystal pieces.
 - Replaced the simple single-note music loop with an original procedural layered cinematic score.
 - Added a Quartermaster Supply Cache between sectors. Players can buy run upgrades with earned credits and refresh the offers once per intermission.
