@@ -154,6 +154,7 @@ export interface RunState {
   totalMatched: number;
   totalMatchedByColor?: Record<CandyColor, number>;
   overclocks?: string[];
+  overclockedRounds?: number[];
   realityBreakerUsedThisRound: boolean;
   roomCode?: string;
   opponentName?: string;
