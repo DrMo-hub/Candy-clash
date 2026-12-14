@@ -58,6 +58,7 @@ import { createInitialBoard, injectDisruptorObstacles } from './utils/matchEngin
 import { soundEngine } from './utils/sound';
 import { evaluateSynergyModifiers } from './utils/synergyEngine';
 import { getOverclockModifiers, OverclockDef, rollThreeOverclocks } from './data/overclocks';
+import { createDoctrineLoadout, DOCTRINES, getDoctrineById } from './data/doctrines';
 
 type NavTab =
   | 'play'
@@ -154,6 +155,7 @@ export default function App() {
 
   // Play Hub launch options
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyTier>('Veteran');
+  const [selectedDoctrine, setSelectedDoctrine] = useState('vanguard');
 
   // Level-up modal state
   const [levelUpChoices, setLevelUpChoices] = useState<PowerUpDef[]>([]);
@@ -342,9 +344,11 @@ export default function App() {
       mpRoom?: ActiveRoomInfo
     ) => {
       soundEngine.startMusic();
-      const initialOwned: OwnedPowerUp[] = [];
+      const doctrine = getDoctrineById(selectedDoctrine);
+      const initialOwned: OwnedPowerUp[] = createDoctrineLoadout(selectedDoctrine);
       const runSeed = Math.floor(Math.random() * 2_000_000_000);
-      const roundConfig = generateRoundConfig(1, totalRounds, difficulty, initialOwned, runSeed);
+      const generatedConfig = generateRoundConfig(1, totalRounds, difficulty, initialOwned, runSeed);
+      const roundConfig = { ...generatedConfig, movesAllowed: generatedConfig.movesAllowed + doctrine.startingMoves };
       const grid = createInitialBoard(roundConfig, initialOwned);
       const opponent = mpRoom?.players.find((p) => p.playerId !== profile.playerId);
 
@@ -355,6 +359,7 @@ export default function App() {
         totalRounds,
         runSeed,
         currentRound: 1,
+        doctrine: doctrine.id,
         roundConfig,
         grid,
         movesLeft: roundConfig.movesAllowed,
@@ -385,7 +390,7 @@ export default function App() {
       setPauseOpen(false);
       setActiveRun(newRun);
     },
-    [profile.playerId]
+    [profile.playerId, selectedDoctrine]
   );
 
   // WebSocket Management for Multiplayer Modes
@@ -1459,6 +1464,26 @@ export default function App() {
                   <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
                     The Prism Core is failing. Master the crystal grid, forge devastating upgrade builds, defeat sector guardians, and reclaim the frontier one chain reaction at a time.
                   </p>
+                </div>
+
+                {/* Starting doctrine selector */}
+                <div className="space-y-2 pt-1">
+                  <div className="text-[10px] font-black tracking-[0.18em] text-cyan-300">SELECT COMMAND DOCTRINE</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DOCTRINES.map((doctrine) => (
+                      <button
+                        key={doctrine.id}
+                        type="button"
+                        onClick={() => setSelectedDoctrine(doctrine.id)}
+                        className={`text-left rounded-xl border p-3 transition-all ${selectedDoctrine === doctrine.id ? 'border-cyan-300 bg-cyan-950/35 shadow-[0_0_18px_rgba(34,211,238,.14)]' : 'border-slate-700 bg-[#090e1c]/80 hover:border-slate-500'}`}
+                      >
+                        <div className="text-[9px] font-black tracking-[0.14em] text-cyan-300">{doctrine.callsign}</div>
+                        <div className="text-xs font-extrabold text-white mt-1">{doctrine.name}</div>
+                        <p className="text-[10px] text-slate-400 leading-relaxed mt-1">{doctrine.description}</p>
+                        <div className="text-[9px] text-amber-300 font-semibold mt-2">{doctrine.tacticalBonus}</div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Difficulty Selector */}
