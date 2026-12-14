@@ -107,6 +107,7 @@ function createDefaultProfile(): PlayerProfile {
       legendariesCollected: 0,
     },
     unlockedMedalIds: [],
+    discoveredPowerUpIds: [],
     missions: createInitialMissions(),
   };
 }
