@@ -289,7 +289,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       const height = Math.max(1, canvas.clientHeight);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.position.z = width < 480 ? 16.4 : 14.5;
+      camera.position.z = width < 480 ? 17.5 : 16.2;
       camera.updateProjectionMatrix();
     };
     resize();
@@ -320,11 +320,12 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       observer?.disconnect();
       window.removeEventListener('resize', resize);
       renderer.dispose();
+      const sharedMaterials = new Set<THREE.Material>([...tileMaterials, ...materials.values(), frameMaterial]);
       stage.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           if (object.geometry !== tileGeometry && !Array.from(geometryByColor.values()).includes(object.geometry)) object.geometry.dispose();
-          if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
-          else if (![...tileMaterials, ...materials.values(), frameMaterial].includes(object.material as THREE.Material)) object.material.dispose();
+          if (Array.isArray(object.material)) object.material.forEach((material) => { if (!sharedMaterials.has(material)) material.dispose(); });
+          else if (!sharedMaterials.has(object.material)) object.material.dispose();
         }
       });
       tileGeometry.dispose();
