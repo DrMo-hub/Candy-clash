@@ -412,21 +412,24 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     <>
       <canvas ref={canvasRef} className="prism-board-3d" aria-label="Three-dimensional crystal game board" />
       {webglFailed && (
-        <div className="prism-board-fallback" aria-label="Crystal board fallback">
-          {grid.map((row, r) => row.map((piece, c) => (
-            <div key={piece?.id || r + '-' + c} className="w-full h-full pointer-events-none">
-              {piece && (
-                <CandyPiece
-                  piece={piece}
-                  skin={skin}
-                  selected={selected?.r === r && selected?.c === c}
-                  hinted={hinted.some((coord) => coord.r === r && coord.c === c)}
-                  popping={poppingKeys.has(r + ',' + c)}
-                  militaryRank={getCandyMilitaryRank(totalMatchedByColor?.[piece.color] || 0)}
-                />
-              )}
-            </div>
-          )))}
+        <div className="prism-board-fallback" aria-label="Crystal board compatibility renderer">
+          <div className="prism-board-fallback-grid">
+            {grid.map((row, r) => row.map((piece, c) => (
+              <div key={piece?.id || r + '-' + c} className="w-full h-full pointer-events-none">
+                {piece && (
+                  <CandyPiece
+                    piece={piece}
+                    skin={skin}
+                    selected={selected?.r === r && selected?.c === c}
+                    hinted={hinted.some((coord) => coord.r === r && coord.c === c)}
+                    popping={poppingKeys.has(r + ',' + c)}
+                    militaryRank={getCandyMilitaryRank(totalMatchedByColor?.[piece.color] || 0)}
+                  />
+                )}
+              </div>
+            )))}
+          </div>
+          <span className="prism-board-fallback-badge">2D COMPATIBILITY MODE · WEBGL UNAVAILABLE</span>
         </div>
       )}
     </>
