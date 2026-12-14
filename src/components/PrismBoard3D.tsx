@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { CandyColor, Grid } from '../types/game';
+import { CandyColor, CandySkinId, getCandyMilitaryRank, Grid } from '../types/game';
+import { CandyPiece } from './CandyPiece';
 
 interface PrismBoard3DProps {
   grid: Grid;
+  skin: CandySkinId;
   selected: { r: number; c: number } | null;
   hinted: { r: number; c: number }[];
   poppingKeys: Set<string>;
@@ -182,8 +184,9 @@ function addSpecial(group: THREE.Group, special: string) {
 }
 
 export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
-  grid, selected, hinted, poppingKeys, swapAnim = null, reducedMotion = false, totalMatchedByColor = {},
+  grid, skin, selected, hinted, poppingKeys, swapAnim = null, reducedMotion = false, totalMatchedByColor = {},
 }) => {
+  const [webglFailed, setWebglFailed] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const positionCache = useRef<Map<string, THREE.Vector3>>(new Map());
 
@@ -195,8 +198,10 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     } catch {
+      setWebglFailed(true);
       return;
     }
+    setWebglFailed(false);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
     renderer.setClearColor(0x000000, 0);
@@ -401,7 +406,29 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       frameMaterial.dispose();
       scene.clear();
     };
-  }, [grid, selected, hinted, poppingKeys, swapAnim, reducedMotion, totalMatchedByColor]);
+  }, [grid, skin, selected, hinted, poppingKeys, swapAnim, reducedMotion, totalMatchedByColor]);
 
-  return <canvas ref={canvasRef} className="prism-board-3d" aria-label="Three-dimensional crystal game board" />;
+  return (
+    <>
+      <canvas ref={canvasRef} className="prism-board-3d" aria-label="Three-dimensional crystal game board" />
+      {webglFailed && (
+        <div className="prism-board-fallback" aria-label="Crystal board fallback">
+          {grid.map((row, r) => row.map((piece, c) => (
+            <div key={piece?.id || r + '-' + c} className="w-full h-full pointer-events-none">
+              {piece && (
+                <CandyPiece
+                  piece={piece}
+                  skin={skin}
+                  selected={selected?.r === r && selected?.c === c}
+                  hinted={hinted.some((coord) => coord.r === r && coord.c === c)}
+                  popping={poppingKeys.has(r + ',' + c)}
+                  militaryRank={getCandyMilitaryRank(totalMatchedByColor?.[piece.color] || 0)}
+                />
+              )}
+            </div>
+          )))}
+        </div>
+      )}
+    </>
+  );
 };
