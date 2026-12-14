@@ -244,6 +244,7 @@ export interface PlayerProfile {
     legendariesCollected: number;
   };
   unlockedMedalIds: string[];
+  discoveredPowerUpIds?: string[];
   missions: MissionDef[];
 }
 
