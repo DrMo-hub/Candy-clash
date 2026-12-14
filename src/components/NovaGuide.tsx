@@ -85,7 +85,7 @@ export const NovaGuide: React.FC<NovaGuideProps> = ({
       return true;
     }
   });
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0);\n  const [tipOpen, setTipOpen] = useState(false);
 
   const fieldTip = useMemo(() => {
     if (!isBattle) {
@@ -120,7 +120,7 @@ export const NovaGuide: React.FC<NovaGuideProps> = ({
   return (
     <>
       <div className="nova-guide-dock" aria-live="polite">
-        <div className="nova-tip-bubble">
+        {tipOpen && <div className="nova-tip-bubble">
           <span className="nova-tip-label"><Lightbulb size={12} /> NOVA / FIELD TIP</span>
           <span>{fieldTip}</span>
         </div>
