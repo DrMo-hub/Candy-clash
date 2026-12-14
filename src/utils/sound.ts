@@ -147,7 +147,7 @@ class SoundEngine {
     if (!this.musicAudio) {
       this.musicTheme = theme;
       const track = theme === 'boss'
-        ? 'https://static.3dvalley.com/nx/nx-free-audio-collection.Boss_Battle_Sequence/Boss_Battle_Sequence.mp3'
+        ? 'https://static.3dvalley.com/hg/hg-16bit-rpg-music.01_Battle_Theme_I_loop/01_Battle_Theme_I_loop_.mp3'
         : 'https://static.3dvalley.com/bl/bl-melodic-autumn.1_1_Firefly_Stream_-_Loop1_-_Blue_Lava/1_1_Firefly_Stream_-_Loop1_-_Blue_Lava.mp3';
       this.musicAudio = new Audio(track);
       this.musicAudio.preload = 'auto';
