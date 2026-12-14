@@ -11,6 +11,7 @@ export const PrismfrontScene: React.FC<PrismfrontSceneProps> = ({ reducedMotion 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const motionReduced = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -171,10 +172,10 @@ export const PrismfrontScene: React.FC<PrismfrontSceneProps> = ({ reducedMotion 
       });
       stars.rotation.y = t * 0.08;
       renderer.render(scene, camera);
-      if (!reducedMotion) frameId = window.requestAnimationFrame(render);
+      if (!motionReduced) frameId = window.requestAnimationFrame(render);
     };
 
-    if (reducedMotion) render(0);
+    if (motionReduced) render(0);
     else frameId = window.requestAnimationFrame(render);
 
     return () => {
