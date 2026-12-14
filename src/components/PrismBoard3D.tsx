@@ -7,6 +7,7 @@ interface PrismBoard3DProps {
   selected: { r: number; c: number } | null;
   hinted: { r: number; c: number }[];
   poppingKeys: Set<string>;
+  swapAnim?: { r1: number; c1: number; r2: number; c2: number; phase: 'prep' | 'swapping' | 'shaking' | 'returning' } | null;
   reducedMotion?: boolean;
   totalMatchedByColor?: Partial<Record<CandyColor, number>>;
 }
@@ -166,7 +167,7 @@ function addSpecial(group: THREE.Group, special: string) {
 }
 
 export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
-  grid, selected, hinted, poppingKeys, reducedMotion = false, totalMatchedByColor = {},
+  grid, selected, hinted, poppingKeys, swapAnim = null, reducedMotion = false, totalMatchedByColor = {},
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const positionCache = useRef<Map<string, THREE.Vector3>>(new Map());
@@ -261,6 +262,10 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     grid.forEach((row, r) => row.forEach((piece, c) => {
       if (!piece) return;
       const target = new THREE.Vector3((c - 3.5) * STEP, (3.5 - r) * STEP, 0.18);
+      if (swapAnim?.phase === 'swapping') {
+        if (r === swapAnim.r1 && c === swapAnim.c1) target.set((swapAnim.c2 - 3.5) * STEP, (3.5 - swapAnim.r2) * STEP, 0.18);
+        else if (r === swapAnim.r2 && c === swapAnim.c2) target.set((swapAnim.c1 - 3.5) * STEP, (3.5 - swapAnim.r1) * STEP, 0.18);
+      }
       nextPositions.set(piece.id, target.clone());
       const group = new THREE.Group();
       const previous = positionCache.current.get(piece.id);
@@ -381,7 +386,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       frameMaterial.dispose();
       scene.clear();
     };
-  }, [grid, selected, hinted, poppingKeys, reducedMotion, totalMatchedByColor]);
+  }, [grid, selected, hinted, poppingKeys, swapAnim, reducedMotion, totalMatchedByColor]);
 
   return <canvas ref={canvasRef} className="prism-board-3d" aria-label="Three-dimensional crystal game board" />;
 };
