@@ -146,11 +146,11 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     stage.add(backing);
 
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x3ac8ed, metalness: 0.9, roughness: 0.2, emissive: 0x075985, emissiveIntensity: 0.55 });
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(8.82, 8.82, 0.12), frameMat);
-    frame.position.z = -0.32;
+    const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(8.82, 8.82, 0.12), frameMat);
+    frameMesh.position.z = -0.32;
     const frameInner = new THREE.Mesh(new THREE.BoxGeometry(8.65, 8.65, 0.10), new THREE.MeshStandardMaterial({ color: 0x13283c, metalness: 0.85, roughness: 0.28 }));
     frameInner.position.z = -0.28;
-    stage.add(frame, frameInner);
+    stage.add(frameMesh, frameInner);
 
     const tileGeometry = new THREE.BoxGeometry(0.99, 0.99, 0.12);
     const tileMaterials = [
@@ -246,7 +246,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
     observer?.observe(canvas);
     window.addEventListener('resize', resize);
 
-    let frame = 0;
+    let frameId = 0;
     const render = (time: number) => {
       const t = time * 0.001;
       actors.forEach(({ group, target, phase, popping }) => {
@@ -258,13 +258,13 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
         }
       });
       renderer.render(scene, camera);
-      if (!motionReduced) frame = window.requestAnimationFrame(render);
+      if (!motionReduced) frameId = window.requestAnimationFrame(render);
     };
     if (motionReduced) render(0);
-    else frame = window.requestAnimationFrame(render);
+    else frameId = window.requestAnimationFrame(render);
 
     return () => {
-      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(frameId);
       observer?.disconnect();
       window.removeEventListener('resize', resize);
       renderer.dispose();
@@ -295,7 +295,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
           <div className="prism-board-fallback-grid">
             {grid.map((row, r) => row.map((piece, c) => (
               <div key={piece?.id || r + '-' + c} className="w-full h-full pointer-events-none">
-                {piece && <CandyPiece piece={piece} skin={skin} selected={selected?.r === r && selected?.c === c} hinted={hinted.some(coord => coord.r === r && coord.c === c)} popping={poppingKeys.has(r + ',' + c)} totalMatched={totalMatchedByColor[piece.color] || 0} />}
+                {piece && <CandyPiece piece={piece} skin={skin} selected={selected?.r === r && selected?.c === c} hinted={hinted.some(coord => coord.r === r && coord.c === c)} popping={poppingKeys.has(r + ',' + c)} />}
               </div>
             )))}
           </div>
