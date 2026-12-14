@@ -126,11 +126,22 @@ function addUniform(group: THREE.Group, rank: number, helmetMaterial: THREE.Mate
   badge.position.set(0, -0.3, 0.42);
   group.add(badge);
 
-  const insigniaCount = Math.min(3, Math.max(0, rank));
+  const insigniaCount = rank <= 8 ? Math.min(4, rank) : rank <= 14 ? Math.min(3, rank - 8) : Math.min(4, rank - 14);
   for (let i = 0; i < insigniaCount; i++) {
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.022), trimMaterial);
-    stripe.position.set((i - (insigniaCount - 1) / 2) * 0.085, -0.31, 0.45);
-    group.add(stripe);
+    if (rank <= 8) {
+      const chevron = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.022), trimMaterial);
+      chevron.position.set((i - (insigniaCount - 1) / 2) * 0.095, -0.31, 0.45);
+      chevron.rotation.z = Math.PI / 2;
+      group.add(chevron);
+    } else if (rank <= 14) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.11, 0.026), trimMaterial);
+      bar.position.set((i - (insigniaCount - 1) / 2) * 0.075, -0.31, 0.45);
+      group.add(bar);
+    } else {
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), trimMaterial);
+      star.position.set((i - (insigniaCount - 1) / 2) * 0.095, -0.31, 0.45);
+      group.add(star);
+    }
   }
 }
 
@@ -368,7 +379,7 @@ export const PrismBoard3D: React.FC<PrismBoard3DProps> = ({
       observer?.disconnect();
       window.removeEventListener('resize', resize);
       renderer.dispose();
-      const sharedMaterials = new Set<THREE.Material>([...tileMaterials, ...materials.values(), frameMaterial]);
+      const sharedMaterials = new Set<THREE.Material>([...tileMaterials, ...materials.values(), helmetMaterial, vestMaterial, trimMaterial, frameMaterial]);
       stage.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           if (object.geometry !== tileGeometry && !Array.from(geometryByColor.values()).includes(object.geometry)) object.geometry.dispose();
