@@ -3,6 +3,7 @@ import { AudioSettings } from '../types/game';
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private musicAudio: HTMLAudioElement | null = null;
+  private musicTheme: 'exploration' | 'boss' = 'exploration';
   private settings: AudioSettings = {
     musicVolume: 0.3,
     sfxVolume: 0.65,
@@ -140,14 +141,15 @@ class SoundEngine {
     this.playTone(620, 0.045, 'sine', 0.08, 0, 740);
   }
 
-  public startMusic() {
+  public startMusic(theme: 'exploration' | 'boss' = 'exploration') {
     if (this.settings.muted || this.settings.musicVolume <= 0.01) return;
+    if (this.musicAudio && this.musicTheme !== theme) this.stopMusic();
     if (!this.musicAudio) {
-      // CC0 seamless-loop hybrid orchestral fantasy cue. The old oscillator pad sounded synthetic;
-      // use a professionally arranged, properly licensed game score instead.
-      this.musicAudio = new Audio(
-        'https://static.3dvalley.com/bl/bl-melodic-autumn.1_1_Firefly_Stream_-_Loop1_-_Blue_Lava/1_1_Firefly_Stream_-_Loop1_-_Blue_Lava.mp3'
-      );
+      this.musicTheme = theme;
+      const track = theme === 'boss'
+        ? 'https://static.3dvalley.com/nx/nx-free-audio-collection.Boss_Battle_Sequence/Boss_Battle_Sequence.mp3'
+        : 'https://static.3dvalley.com/bl/bl-melodic-autumn.1_1_Firefly_Stream_-_Loop1_-_Blue_Lava/1_1_Firefly_Stream_-_Loop1_-_Blue_Lava.mp3';
+      this.musicAudio = new Audio(track);
       this.musicAudio.preload = 'auto';
       this.musicAudio.loop = true;
       this.musicAudio.volume = Math.max(0, Math.min(1, this.settings.musicVolume));
