@@ -339,3 +339,22 @@
 
 .prismfront-scene { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; pointer-events:none; opacity:.62; }
 @media(max-width:640px){.prismfront-scene{opacity:.42}}
+
+
+/* Real 3D board renderer: this canvas replaces the former flat SVG candy layer. */
+.prism-board-3d {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  border-radius:1rem;
+}
+.prismfront-board-grid { isolation:isolate; background:transparent!important; overflow:hidden; }
+.prismfront-cell { background:transparent!important; border:0; }
+.prismfront-cell:focus-visible { outline:2px solid #a5f3fc; outline-offset:-3px; }
+@media (max-width:520px) {
+  .prism-board-3d { border-radius:.85rem; }
+}
