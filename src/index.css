@@ -363,11 +363,28 @@
   position:absolute;
   inset:0;
   z-index:1;
+  pointer-events:none;
+}
+.prism-board-fallback-grid {
+  position:absolute;
+  inset:4px;
   display:grid;
   grid-template-columns:repeat(8,minmax(0,1fr));
   grid-template-rows:repeat(8,minmax(0,1fr));
   gap:2px;
-  padding:4px;
-  pointer-events:none;
 }
-.prism-board-fallback > div { min-width:0; min-height:0; }
+.prism-board-fallback-grid > div { min-width:0; min-height:0; }
+.prism-board-fallback-badge {
+  position:absolute;
+  left:50%;
+  bottom:7px;
+  transform:translateX(-50%);
+  border:1px solid rgba(251,191,36,.55);
+  border-radius:999px;
+  background:rgba(15,23,42,.92);
+  color:#fde68a;
+  padding:3px 8px;
+  font:800 8px/1.2 ui-monospace,monospace;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
