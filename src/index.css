@@ -388,3 +388,14 @@
   letter-spacing:.12em;
   white-space:nowrap;
 }
+
+/* 3D crystal art direction: remove mascot language and keep the HUD out of the playfield. */
+.prism-board-3d { filter: drop-shadow(0 10px 12px rgba(0,0,0,.36)); }
+.prismfront-board-grid { background:radial-gradient(ellipse at 50% 45%,rgba(25,57,83,.18),rgba(3,10,22,.08))!important; }
+.prismfront-board-frame { border-color:rgba(94,190,220,.32)!important; }
+.nova-guide-dock { bottom:max(12px,env(safe-area-inset-bottom)); }
+.nova-tip-bubble { width:min(245px,calc(100vw - 92px)); font-size:10px; }
+@media(max-width:520px) {
+  .nova-guide-dock { bottom:max(12px,env(safe-area-inset-bottom)); right:max(10px,env(safe-area-inset-right)); }
+  .nova-tip-bubble { max-height:34vh; overflow:auto; }
+}
