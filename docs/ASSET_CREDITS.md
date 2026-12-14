@@ -23,8 +23,8 @@ The reference repository has no visible licence file. Its README describes a sim
 
 ## Boss battle music
 
-- **Battle Theme One Loop** — HydroGene, hosted by 3D Valley.
-- Format: MP3, 59-second loop.
+- **Acruta Lao Dnor** — HalcyonicFalconX, hosted by 3D Valley.
+- Format: MP3, 2:03 looping orchestral fantasy composition.
 - Licence: CC0 / public domain as listed by the 3D Valley music library.
 - Source: https://3dvalley.com/music
-- Direct audio: https://static.3dvalley.com/hg/hg-16bit-rpg-music.01_Battle_Theme_I_loop/01_Battle_Theme_I_loop_.mp3
+- Direct audio: https://static.3dvalley.com/ob/ob-halcyonic.Acruta_Lao_Dnor/Acruta_Lao_Dnor.mp3
