@@ -693,7 +693,7 @@ export const SettingsScreen: React.FC<{
 
       <div className="flex items-center gap-2 text-xs text-slate-500 justify-center">
         <Shield className="w-3.5 h-3.5" />
-        <span>Candy Clash · Fair Play Competitive Architecture</span>
+        <span>PRISMFRONT · Fair Play Competitive Architecture</span>
       </div>
     </div>
   );
