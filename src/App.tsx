@@ -1141,7 +1141,7 @@ export default function App() {
                         : item.rarity === 'Uncommon' ? 'border-emerald-400/40 bg-emerald-950/20'
                         : 'border-slate-700 bg-slate-900/70';
                       return (
-                        <div key={item.id} className={\`rounded-xl border p-3 flex flex-col gap-2 \${tone}\`}>
+                        <div key={item.id} className={`rounded-xl border p-3 flex flex-col gap-2 ${tone}`}>
                           <div className="flex items-center justify-between gap-2 text-[9px] font-black tracking-wider text-slate-300"><span>{item.rarity.toUpperCase()}</span><span>{item.archetype.toUpperCase()}</span></div>
                           <div className="text-sm font-extrabold text-white">{item.name}</div>
                           <p className="text-[11px] leading-relaxed text-slate-300 flex-1">{item.effectSummary}</p>
