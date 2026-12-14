@@ -30,10 +30,14 @@ These are design patterns, not assets, code, names, narrative, or UI to reproduc
 - Rebranded the command hub and metadata as PRISMFRONT.
 - Added NOVA with a seven-step interactive field manual and contextual field tips.
 - Added a Three.js WebGL crystal-core scene to the command hub and live gameplay.
-- Added perspective, bevel, highlight, and shadow treatment to the existing board and crystal pieces.
-- Replaced the simple single-note music loop with an original procedural layered cinematic score.
+- Replaced the flat SVG candy layer with a real-time Three.js 3D board: individually modelled glossy crystals, character faces, military helmets and vests, rank insignia, special-piece geometry, obstacles, lights, shadows, selection rings, and animated swaps/refills.
+- Added four selectable starting doctrines with distinct opening power-up loadouts and move bonuses.
+- Added collectible signal cards that change weighted colour spawn probabilities, Star frequency, and special-piece fabrication odds.
+- Added three single-use field consumables: Chrono Charge (+3 moves), Recalibration (board reshuffle), and Orbital Strike (obstacle/boss-core damage).
+- Replaced the oscillator-generated background pad with CC0 hybrid-orchestral exploration music and a separate CC0 looping boss battle theme. See `docs/ASSET_CREDITS.md`.
 - Added a Quartermaster Supply Cache between sectors. Players can buy run upgrades with earned credits and refresh the offers once per intermission.
 - Added Stable, Unstable, and Experimental reactor overclocks with stackable score, cascade, credit, move-budget, and objective-difficulty modifiers.
+- Expanded NOVA's tutorial to cover doctrines, signal cards, consumables, overclocks, and sector tactics.
 - Preserved the existing match engine, special pieces, cascade resolver, power-ups, synergies, bosses, profile progression, and multiplayer systems.
 
 ## Next development phases
