@@ -15,7 +15,6 @@ import { getPowerUpById, getStackCount } from '../data/powerups';
 import { getOverclockModifiers, OVERCLOCKS } from '../data/overclocks';
 import {
   CandyColor,
-  getCandyMilitaryRank,
   CandySkinId,
   Grid,
   RunState,
@@ -33,7 +32,7 @@ import {
 } from '../utils/matchEngine';
 import { soundEngine } from '../utils/sound';
 import { evaluateSynergyModifiers } from '../utils/synergyEngine';
-import { CandyPiece } from './CandyPiece';
+import { PrismBoard3D } from './PrismBoard3D';
 import { ObjectiveIcon } from './ObjectiveIcon';
 
 interface Particle {
@@ -790,6 +789,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
           {/* 8x8 Board Grid */}
           <div className="relative w-full h-full grid grid-cols-8 grid-rows-8 gap-0.5 sm:gap-1 rounded-2xl prismfront-board-grid bg-[#080d1b] p-1 border border-white/10">
+            <PrismBoard3D grid={displayGrid} selected={selected} hinted={hintCoords} poppingKeys={poppingKeys} reducedMotion={reducedMotion} totalMatchedByColor={run.totalMatchedByColor} />
             {displayGrid.map((row, r) =>
               row.map((piece, c) => {
                 const isSelected = selected?.r === r && selected?.c === c;
@@ -831,34 +831,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     onPointerMove={handleCellPointerMove}
                     onClick={() => handleCellClick(r, c)}
                     aria-label={piece ? `${piece.color} candy at row ${r + 1} col ${c + 1}` : 'Empty tile'}
-                    className={`prismfront-cell relative w-full h-full rounded-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                      darkChecker ? 'bg-[#0f172e]' : 'bg-[#141f3b]'
-                    } ${isSelected ? 'ring-2 ring-white bg-amber-500/20' : ''} ${
-                      isSwapParticipant ? 'z-30' : ''
-                    }`}
+                    className="prismfront-cell relative z-10 w-full h-full rounded-lg bg-transparent flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                   >
-                    {piece && (
-                      <div
-                        className={`w-full h-full pointer-events-none ${
-                          enableTransition
-                            ? 'transition-transform duration-[170ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-                            : ''
-                        }`}
-                        style={{ transform: swapTransform }}
-                      >
-                        <div className={`w-full h-full ${isShakingReject ? 'animate-swap-reject' : ''}`}>
-                          <CandyPiece
-                            piece={piece}
-                            skin={skin}
-                            selected={isSelected}
-                            hinted={isHinted}
-                            popping={isPopping}
-                            fallingDistance={fallingDistance}
-                            militaryRank={getCandyMilitaryRank(run.totalMatchedByColor?.[piece.color] || 0)}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <span className="sr-only">{piece ? `${piece.color} crystal` : "Empty tile"}</span>
                   </button>
                 );
               })
