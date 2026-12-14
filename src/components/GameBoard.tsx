@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { getPowerUpById, getStackCount } from '../data/powerups';
+import { getOverclockModifiers, OVERCLOCKS } from '../data/overclocks';
 import {
   CandyColor,
   getCandyMilitaryRank,
@@ -565,6 +566,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   const synState = evaluateSynergyModifiers(run.powerUps);
+  const overclockState = getOverclockModifiers(run.overclocks || []);
   const xpPct = Math.min(100, Math.round((run.xp / run.xpToNext) * 100));
 
   return (
@@ -964,6 +966,28 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {run.overclocks && run.overclocks.length > 0 && (
+            <div className="pt-2.5 border-t border-fuchsia-400/20 space-y-2">
+              <div className="text-xs font-bold text-fuchsia-300 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Reactor Overclocks ({run.overclocks.length}/5)
+              </div>
+              {run.overclocks.map((id) => {
+                const item = OVERCLOCKS.find((candidate) => candidate.id === id);
+                if (!item) return null;
+                const tone = item.tier === 'Stable' ? 'text-emerald-300 border-emerald-400/25'
+                  : item.tier === 'Unstable' ? 'text-amber-300 border-amber-400/25'
+                  : 'text-rose-300 border-rose-400/25';
+                return <div key={id} className={`rounded-lg border bg-slate-950/50 px-2.5 py-1.5 text-[10px] ${tone}`}>{item.tier.toUpperCase()} · {item.name}</div>;
+              })}
+              <div className="text-[10px] leading-relaxed text-slate-400">
+                +{Math.round(overclockState.scoreBonus * 100)}% match score · +{Math.round(overclockState.cascadeBonus * 100)}% cascade score · +{Math.round(overclockState.coinBonus * 100)}% credits
+                {overclockState.movePenalty > 0 ? ` · −${overclockState.movePenalty} moves next sector` : ''}
+                {overclockState.objectivePenalty > 0 ? ` · +${Math.round(overclockState.objectivePenalty * 100)}% objectives` : ''}
+              </div>
             </div>
           )}
 
