@@ -16,6 +16,7 @@ import {
   User,
 } from 'lucide-react';
 import { GameBoard } from './components/GameBoard';
+import { NovaGuide } from './components/NovaGuide';
 import { LevelUpModal } from './components/LevelUpModal';
 import {
   AchievementsScreen,
@@ -1045,6 +1046,7 @@ export default function App() {
           onPauseMenu={() => setPauseOpen(true)}
           onMoveResolved={handleMoveResolved}
         />
+        <NovaGuide isBattle round={activeRun.currentRound} movesLeft={activeRun.movesLeft} bestCombo={activeRun.highestCombo} />
 
         {/* Level-Up Modal */}
         <LevelUpModal
@@ -1240,8 +1242,8 @@ export default function App() {
             onClick={() => setNav('play')}
             className="text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-2"
           >
-            <span className="text-amber-400">Candy</span>
-            <span>Clash</span>
+            <span className="text-cyan-300">PRISM</span>
+            <span className="text-white">FRONT</span>
           </button>
 
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold">
@@ -1283,6 +1285,7 @@ export default function App() {
           </div>
         </div>
       </header>
+      <NovaGuide />
 
       {/* Main Content Container */}
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
@@ -1293,13 +1296,13 @@ export default function App() {
               <div className="lg:col-span-7 rounded-3xl bg-[#121a32]/90 border border-slate-700/80 p-5 sm:p-7 flex flex-col justify-between gap-5 shadow-2xl">
                 <div className="space-y-3">
                   <div className="text-xs font-semibold text-amber-400">
-                    ROGUELIKE MATCH-3 CAMPAIGN · SEASON 1: VELVET BASTION
+                    ROGUELIKE MATCH-3 CAMPAIGN · SEASON 1: THE FRACTURE
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
-                    Forge Explosive Builds. Ascend the Ranks.
+                    Command the Spectrum. Defy the Void.
                   </h1>
                   <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-                    Survive an endless sequence of escalating puzzle sectors. Draft synergistic power-ups, face a boss every 10 rounds, and push your run as far as you can.
+                    The Prism Core is failing. Master the crystal grid, forge devastating upgrade builds, defeat sector guardians, and reclaim the frontier one chain reaction at a time.
                   </p>
                 </div>
 
@@ -1601,7 +1604,7 @@ export default function App() {
 
       {/* Footer note */}
       <footer className="hidden lg:flex max-w-7xl mx-auto px-6 py-8 items-center justify-between text-xs text-slate-500">
-        <span>Candy Clash · Roguelike Match-3 Command</span>
+        <span>PRISMFRONT · A CRYSTAL-FORGED ROGUELITE</span>
         <span className="flex items-center gap-1.5">
           <Shield className="w-3.5 h-3.5" />
           Fair Competitive Play · Cosmetics Only
