@@ -130,6 +130,9 @@ export function getCandyMilitaryRank(totalDestroyed: number): string {
   return CANDY_MILITARY_RANKS[rankIndex];
 }
 
+export type FieldConsumableId = 'chrono_charge' | 'recalibration' | 'orbital_strike';
+export type FieldConsumables = Record<FieldConsumableId, number>;
+
 export interface RunState {
   runId: string;
   mode: GameMode;
@@ -156,6 +159,7 @@ export interface RunState {
   totalMatchedByColor?: Record<CandyColor, number>;
   overclocks?: string[];
   overclockedRounds?: number[];
+  consumables?: FieldConsumables;
   realityBreakerUsedThisRound: boolean;
   roomCode?: string;
   opponentName?: string;
