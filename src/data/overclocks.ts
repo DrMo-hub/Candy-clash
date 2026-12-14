@@ -163,12 +163,17 @@ export function getOverclockModifiers(ownedIds: string[] = []): OverclockModifie
 }
 
 export function rollThreeOverclocks(ownedIds: string[] = [], rng: () => number = Math.random): OverclockDef[] {
-  const owned = new Set(ownedIds);
+  const used = new Set(ownedIds);
   const tiers: OverclockTier[] = ['Stable', 'Unstable', 'Experimental'];
-  return tiers.map((tier) => {
-    const pool = OVERCLOCKS.filter((item) => item.tier === tier && !owned.has(item.id));
-    const fallback = OVERCLOCKS.filter((item) => !owned.has(item.id));
-    const available = pool.length > 0 ? pool : fallback;
-    return available[Math.floor(rng() * available.length)];
-  }).filter((item): item is OverclockDef => Boolean(item));
+  const picks: OverclockDef[] = [];
+  for (const tier of tiers) {
+    const tierPool = OVERCLOCKS.filter((item) => item.tier === tier && !used.has(item.id));
+    const fallbackPool = OVERCLOCKS.filter((item) => !used.has(item.id));
+    const available = tierPool.length > 0 ? tierPool : fallbackPool;
+    if (available.length === 0) continue;
+    const picked = available[Math.floor(rng() * available.length)];
+    picks.push(picked);
+    used.add(picked.id);
+  }
+  return picks;
 }
