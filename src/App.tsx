@@ -1089,13 +1089,15 @@ export default function App() {
   if (activeRun) {
     return (
       <div
-        className="min-h-screen bg-[#090e1c] text-slate-100 relative overflow-x-hidden pb-6"
+        className="relative isolate min-h-screen bg-[#090e1c] text-slate-100 overflow-x-hidden pb-6"
         style={{
           backgroundImage: `radial-gradient(circle at 50% 0%, rgba(30, 41, 82, 0.72), rgba(9, 14, 28, 0.96)), url('/src/assets/images/arena_command_backdrop_1797200523518.jpg')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
+        <PrismfrontScene reducedMotion={audio.reducedMotion} />
+
         {/* Board Alert Banner */}
         {boardAlert && (
           <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl whitespace-nowrap">
