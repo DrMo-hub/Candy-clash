@@ -145,34 +145,99 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const progression = [
-      261.63, 329.63, 392.0, 493.88,
-      220.0, 261.63, 329.63, 392.0,
-      174.61, 220.0, 261.63, 349.23,
-      196.0, 246.94, 293.66, 392.0,
+    // Original procedural cinematic score: low ostinato, layered string-like pads,
+    // rising arpeggios and restrained impact percussion. No third-party recording.
+    const progressions = [
+      [146.83, 174.61, 220.00, 261.63], // D minor
+      [130.81, 155.56, 196.00, 233.08], // C minor colour
+      [116.54, 146.83, 174.61, 220.00], // Bb colour
+      [98.00, 130.81, 164.81, 196.00],  // G minor colour
+      [146.83, 174.61, 220.00, 293.66], // D minor lift
+      [164.81, 196.00, 246.94, 293.66], // E-flat lift
+      [130.81, 155.56, 196.00, 261.63], // C minor lift
+      [146.83, 174.61, 220.00, 261.63],
     ];
 
-    this.musicTimer = window.setInterval(() => {
-      if (this.settings.muted || this.settings.musicVolume <= 0.01) return;
-      const c = this.ensureContext();
-      if (!c) return;
-      const freq = progression[this.musicStep % progression.length];
-      this.musicStep++;
-
-      const now = c.currentTime;
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      const vol = 0.055 * this.settings.musicVolume;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-      osc.connect(gain);
-      gain.connect(c.destination);
+    const voice = (
+      frequency: number,
+      duration: number,
+      waveform: OscillatorType,
+      level: number,
+      delay = 0,
+      cutoff = 2200,
+      detune = 0
+    ) => {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = waveform;
+      osc.frequency.setValueAtTime(frequency, now);
+      osc.detune.setValueAtTime(detune, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoff, now);
+      filter.Q.setValueAtTime(0.55, now);
+      const volume = Math.max(0.0001, level * this.settings.musicVolume);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.32, duration * 0.24));
+      gain.gain.setValueAtTime(volume, now + duration * 0.68);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.5);
-    }, 480);
+      osc.stop(now + duration + 0.03);
+    };
+
+    const impact = (delay: number, strength: number) => {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(105, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.34);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(strength * this.settings.musicVolume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    };
+
+    const playBar = () => {
+      if (this.settings.muted || this.settings.musicVolume <= 0.01) return;
+      const chord = progressions[this.musicStep % progressions.length];
+      const bar = this.musicStep;
+      this.musicStep += 1;
+
+      // Warm, detuned upper harmonics create a broad string/brass-like pad.
+      chord.forEach((frequency, index) => {
+        voice(frequency, 1.86, 'sawtooth', 0.012, 0, 780 + index * 190, -5);
+        voice(frequency * 2, 1.52, 'triangle', 0.009, 0.035, 1900, 4);
+      });
+
+      // A slow bass pulse anchors the harmony.
+      voice(chord[0] / 2, 1.72, 'sine', 0.075, 0, 260);
+      voice(chord[0], 1.45, 'triangle', 0.018, 0.08, 520);
+
+      // A changing arpeggio adds forward motion without becoming busy.
+      const pattern = [0, 2, 1, 3, 2, 1, 3, 2];
+      pattern.forEach((note, index) => {
+        const octave = index > 3 ? 4 : 2;
+        voice(chord[note] * octave, 0.31, 'triangle', 0.018, index * 0.205, 2600);
+      });
+
+      // Cinematic low impacts every other bar, with a brighter pulse on the lift.
+      if (bar % 2 === 0) impact(0.015, 0.085);
+      if (bar % 4 === 3) {
+        impact(0.96, 0.045);
+        voice(chord[3] * 2, 0.72, 'sine', 0.026, 1.05, 3200);
+      }
+    };
+
+    playBar();
+    this.musicTimer = window.setInterval(playBar, 1920);
   }
 
   public stopMusic() {
